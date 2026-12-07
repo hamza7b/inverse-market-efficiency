@@ -2,7 +2,7 @@
 
 This is the simulated market I built for the prediction-market part of the project. It is the test bench we can use for the other parts too.
 
-## Why I built it
+## Why 
 
 On Kalshi and Polymarket nobody tells us the traders' values, so we can run the paper's models (Asikis and Nax) but never check if they are right. Here I make the markets myself. The robot traders have values I choose, so I know the true fair price (CEP) and the true allocative efficiency (AE), and I can score the models against them.
 
