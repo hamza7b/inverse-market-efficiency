@@ -1,8 +1,11 @@
-._*
-.DS_Store
+# Python
 __pycache__/
-catboost_info/
-live_features_cache/
-model_cache/*.pkl
-inverse_experimental_markets-main/
-*.log
+*.pyc
+.venv/
+.env
+
+# Raw electricity data
+electricity/data/*.zip
+
+# Temporary files
+electricity/results/tmp/
