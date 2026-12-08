@@ -8,12 +8,10 @@ import numpy as np
 import pandas as pd
 
 import lin_eval as le
+from data_helpers import comp_equilibrium
 from data_helpers.preprocessors.scalers import denormalize_feats, normalize_feats
 
-_LOCAL_PREP = Path("inverse_experimental_markets-main/data/preprocessed")
-PREP = _LOCAL_PREP if _LOCAL_PREP.exists() else (
-    Path(__file__).resolve().parent.parent / "inverse_experimental_markets" / "data" / "preprocessed"
-)
+PREP = Path(comp_equilibrium.__file__).resolve().parent.parent / "data" / "preprocessed"
 CACHE = Path("live_features_cache")
 KEYS = ["treatment", "game", "round"]
 

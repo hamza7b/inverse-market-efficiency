@@ -67,12 +67,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from data_helpers import comp_equilibrium
 from data_helpers.comp_equilibrium import dynamic_treatments, get_equilibrium
 
-_LOCAL_PREP = Path("inverse_experimental_markets-main/data/preprocessed")
-PREP = _LOCAL_PREP if _LOCAL_PREP.exists() else (
-    Path(__file__).resolve().parent.parent / "inverse_experimental_markets" / "data" / "preprocessed"
-)
+PREP = Path(comp_equilibrium.__file__).resolve().parent.parent / "data" / "preprocessed"
 ORDERS_PER_ROUND = 80
 TIME_SHARE = np.array([0.37, 0.28, 0.22, 0.13])  # share of offers per 30 s block in the lab
 SHOCK_AT = 60
