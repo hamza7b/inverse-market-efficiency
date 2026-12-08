@@ -6,6 +6,8 @@ __pycache__/
 
 # Raw electricity data
 electricity/data/*.zip
+electricity/*.zip
+electricity/raw_data/*.zip
 
 # Temporary files
 electricity/results/tmp/
