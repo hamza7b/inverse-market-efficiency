@@ -13,6 +13,7 @@ The rules copy the Ikica lab, then I break one lab rule at a time to see when th
 - The base market, called `lab`, reuses the real buyer values and seller costs of the Ikica games. A round lasts 120 s, each trader trades at most one unit, and the matching rule is the lab's "First" price rule.
 - Robots are zero-intelligence with a budget (Gode and Sunder): a buyer never bids above its value and a seller never asks below its cost. Offers arrive at random times, with more of them early in the round, like in the lab.
 - The true CEP and AE come from the paper's own code (`data_helpers.comp_equilibrium`), applied to the real traders' values.
+- When a common-value weight $w \in [0, 1)$ is specified (`common_weight`), each trader's private offset $u_i^{\text{lab}} = v_i^{\text{lab}} - V$ from the game's equilibrium price $V$ is shrunk toward $V$: $v_i(w) = V + (1 - w)\,u_i^{\text{lab}}$ ($w = 0$ is the original lab; $w \to 1$ approaches a pure common value).
 
 The other scenarios each change one thing:
 
@@ -52,11 +53,26 @@ What I take from it:
 - With resale or near-common values, which is what prediction markets look like, the efficiency model is badly wrong (58-66% error).
 - The paper's price model beats the book midpoint in lab-like markets and with market makers, but loses to it with near-common values and with learning traders.
 
+In addition, the same models are runned with specified (`common_weight`) to see how setting common weights affects the two targets allocative efficiency and competitive equilibrium price and the models' predictions of them. In particular the following results are observed:
+
+| w | true AE | trades / round | 0-trade rounds | AE APE, GBT live | AE APE, "always 1" | AE MAE, GBT live | CEP APE, GBT paper | CEP APE, GBT live | CEP APE, book midpoint | CEP APE, last trade (1+ deals) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0.00 | 0.96 | 6.0 | 0.0% | 5.7% | 4.4% | 0.056 | 8.6% | 17.1% | 10.9% | 8.9% |
+| 0.20 | 0.95 | 6.0 | 0.0% | 5.8% | 5.9% | 0.057 | 7.3% | 13.5% | 9.5% | 7.1% |
+| 0.40 | 0.93 | 6.0 | 0.0% | 5.8% | 7.7% | 0.058 | 6.8% | 11.8% | 8.3% | 6.2% |
+| 0.60 | 0.86 | 5.0 | 0.4% | 8.9% | 17.1% | 0.078 | 5.3% | 8.0% | 6.9% | 4.3% |
+| 0.75 | 0.68 | 4.0 | 0.6% | 27.4% | 48.5% | 0.192 | 4.4% | 5.8% | 5.3% | 3.0% |
+| 0.85 | 0.50 | 3.0 | 3.6% | 69.2% | 100.0% | 0.341 | 5.4% | 5.2% | 4.2% | 1.9% |
+| 0.92 | 0.28 | 1.5 | 16.4% | 106.5% | 146.4% | 0.544 | 7.4% | 4.7% | 3.2% | 1.1% |
+| 0.98 | 0.00 | 0.0 | 64.3% | 100.0% | 100.0% | 0.772 | 9.7% | 4.7% | 2.3% | 0.4% |
+
+![results_with_weight](sim_results/common_value_dial.png)
+
 ## Not done yet
 
 - Robots are not matched to the real lab yet (simulated lab efficiency is 0.96, I did not compare it with the real one).
 - 5 seeds only. It shows the results are stable, it is not a formal test.
-- Ideas from Prof. Nax's reply that this repo could take: a run with nothing broken as a baseline, more seeds, our missing-information masks as extra scenarios, and a dial for the weight of the common component in v = V + u.
+- Ideas from Prof. Nax's reply that this repo could take: a run with nothing broken as a baseline, more seeds, our missing-information masks as extra scenarios
 
 ## Files
 
