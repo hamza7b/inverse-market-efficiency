@@ -10,7 +10,10 @@ import pandas as pd
 import lin_eval as le
 from data_helpers.preprocessors.scalers import denormalize_feats, normalize_feats
 
-PREP = Path("inverse_experimental_markets-main/data/preprocessed")
+_LOCAL_PREP = Path("inverse_experimental_markets-main/data/preprocessed")
+PREP = _LOCAL_PREP if _LOCAL_PREP.exists() else (
+    Path(__file__).resolve().parent.parent / "inverse_experimental_markets" / "data" / "preprocessed"
+)
 CACHE = Path("live_features_cache")
 KEYS = ["treatment", "game", "round"]
 
@@ -104,4 +107,13 @@ def predict(te, feats, models):
 
 def ape(pred, tgt):
     return np.where(tgt > 0, np.abs(pred - tgt) / tgt, np.nan)
+
+
+def ape_paper(pred, tgt):
+    """Paper Eq. (9) APE: when target == 0 (e.g. 0-trade AE), denominator is |pred| if pred != 0 else 1.0."""
+    pred_arr = np.asarray(pred, dtype=float)
+    tgt_clamped = np.maximum(np.asarray(tgt, dtype=float), 0.0)
+    denom = np.where(tgt_clamped == 0.0, np.where(pred_arr == 0.0, 1.0, np.abs(pred_arr)), tgt_clamped)
+    valid = np.isfinite(pred_arr) & np.isfinite(tgt_clamped)
+    return np.where(valid, np.abs(tgt_clamped - pred_arr) / denom, np.nan)
 

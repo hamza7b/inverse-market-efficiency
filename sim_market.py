@@ -60,14 +60,19 @@ Output has the columns used by live_features.py and lin_eval.py:
   snaps:  treatment, game, round, time, ce_round, allocative_efficiency_round,
           n_unique_deals_round, realized_price   (one row per second with an offer)
 """
+import functools
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from data_helpers.comp_equilibrium import dynamic_treatments, get_equilibrium
 
-PREP = "inverse_experimental_markets-main/data/preprocessed"
+_LOCAL_PREP = Path("inverse_experimental_markets-main/data/preprocessed")
+PREP = _LOCAL_PREP if _LOCAL_PREP.exists() else (
+    Path(__file__).resolve().parent.parent / "inverse_experimental_markets" / "data" / "preprocessed"
+)
 ORDERS_PER_ROUND = 80
 TIME_SHARE = np.array([0.37, 0.28, 0.22, 0.13])  # share of offers per 30 s block in the lab
 SHOCK_AT = 60
@@ -88,6 +93,7 @@ class Config:
     common_sd: float = 0.0
     trader: str = "zi"     # "zi" (zero intelligence) or "zip" (learning)
     n_makers: int = 0
+    common_weight: float | None = None   # w in [0, 1): v_i(w) = V + (1 - w) * (v_i^lab - V)
 
 
 SCENARIOS = [
@@ -102,9 +108,10 @@ SCENARIOS = [
 ]
 
 
+@functools.lru_cache(maxsize=1)
 def lab_inputs():
     """Real Ikica value sets per game, and the lab's offer ratios."""
-    df = pd.read_feather(f"{PREP}/original_df.ft")
+    df = pd.read_feather(PREP / "original_df.ft")
     df = df[~df["treatment"].isin(dynamic_treatments)].query("round <= 5")
     sets = []
     for _, g in df[df["round"] == 1].groupby(["treatment", "game"]):
@@ -127,6 +134,14 @@ def offer_times(rng, n):
 
 def game_values(rng, base, cfg):
     buyers, sellers, ce = base
+    if cfg.common_weight is not None:
+        weight = float(cfg.common_weight)
+        buyers = ce + (1.0 - weight) * (buyers - ce)
+        sellers = ce + (1.0 - weight) * (sellers - ce)
+        if cfg.crowd > 1:
+            buyers = np.repeat(buyers, cfg.crowd) + rng.normal(0, 2 * (1.0 - weight), len(buyers) * cfg.crowd)
+            sellers = np.repeat(sellers, cfg.crowd) + rng.normal(0, 2 * (1.0 - weight), len(sellers) * cfg.crowd)
+        return np.maximum(1e-3, np.asarray(buyers, dtype=float)), np.maximum(1e-3, np.asarray(sellers, dtype=float))
     if cfg.common_sd:
         buyers = ce + rng.normal(0, cfg.common_sd, len(buyers))
         sellers = ce + rng.normal(0, cfg.common_sd, len(sellers))
@@ -218,6 +233,14 @@ class Round:
         if self.cfg.trader == "zip":
             return self.zip_offer(t, i)
         v = self.value[i]
+        if self.cfg.common_weight is not None:
+            if self.real_side[i] == "Buyer":
+                raw_bid = v * float(self.rng.choice(self.bid_ratio))
+                price = min(max(1e-3, raw_bid), v)
+            else:
+                price = float(max(v * float(self.rng.choice(self.ask_ratio)), v))
+            self.post(t, i, i, self.real_side[i], price, float(v))
+            return
         if self.real_side[i] == "Buyer":
             price = min(max(1.0, round(v * self.rng.choice(self.bid_ratio))), np.floor(v))
         else:
@@ -248,7 +271,10 @@ class Round:
             p = p + m["moment"][i]
             m["margin"][i] = np.clip(1 - p / v if buyer else p / v - 1, 0.0, 0.9)
             p = v * (1 - m["margin"][i]) if buyer else v * (1 + m["margin"][i])
-        price = min(max(1.0, round(p)), np.floor(v)) if buyer else max(round(p), np.ceil(v))
+        if self.cfg.common_weight is not None:
+            price = min(max(1e-3, float(p)), v) if buyer else max(float(p), v)
+        else:
+            price = min(max(1.0, round(p)), np.floor(v)) if buyer else max(round(p), np.ceil(v))
         self.post(t, i, i, self.real_side[i], price, float(v))
 
     def spec_offer(self, t, s):
@@ -318,11 +344,19 @@ class Round:
 
 def answer_key(r, posted_ids):
     """Fair price and efficiency from the real traders' values (paper's code)."""
-    vals = pd.DataFrame({"id": np.arange(len(r.value)), "side": r.real_side, "valuation": r.value})
-    vals = vals[vals["id"].isin(posted_ids)]          # the lab counts traders who appear
-    (lo, hi), got, _ = get_equilibrium(vals)
+    full_df = pd.DataFrame({"id": np.arange(len(r.value)), "side": r.real_side, "valuation": r.value})
+    vals = full_df[full_df["id"].isin(posted_ids)]          # the lab counts traders who appear
+    if not ((vals["side"] == "Buyer").any() and (vals["side"] == "Seller").any()):
+        vals = full_df
+    max_buyer = float(vals.loc[vals["side"] == "Buyer", "valuation"].max())
+    min_seller = float(vals.loc[vals["side"] == "Seller", "valuation"].min())
+    if max_buyer < min_seller:
+        ce_mid, got = 0.5 * (max_buyer + min_seller), 0.0
+    else:
+        (lo, hi), got, _ = get_equilibrium(vals)
+        ce_mid = (lo + hi) / 2
     realised = r.value[r.final_buyers].sum() - r.value[r.sold_sellers].sum()
-    return (lo + hi) / 2, got, (realised / got if got > 0 else 0.0)
+    return ce_mid, got, (realised / got if got > 0 else 0.0)
 
 
 def simulate(cfg=Config()):
