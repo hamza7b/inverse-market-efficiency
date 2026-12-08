@@ -7,83 +7,93 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 TRADES_ZIP = ROOT / "trades_202312.zip"
 AUDIT_CSV = ROOT / "results" / "market_audit.csv"
-DA_CSV = ROOT / "results" / "omie_day_ahead_matched.csv"
+DAY_AHEAD_CSV = ROOT / "results" / "omie_day_ahead_matched.csv"
 OUT_CSV = ROOT / "results" / "omie_late_intraday_matched.csv"
-AREA = "10YES-REE------0"
-WINDOWS = (15, 30, 60)
-COLS = ["Contrato", "Zona compra", "Zona venta", "Precio", "Cantidad", "Momento casación"]
+SPAIN_AREA = "10YES-REE------0"
+WINDOW_MINUTES = (15, 30, 60)
+TRADE_COLS = ["Contrato", "Zona compra", "Zona venta", "Precio", "Cantidad", "Momento casación"]
 
 
-def agg_window(df: pd.DataFrame, prefix: str) -> pd.DataFrame:
-    g = df.groupby("contract_id").agg(
+def agg_window(window_df: pd.DataFrame, prefix: str) -> pd.DataFrame:
+    grouped = window_df.groupby("contract_id").agg(
         **{
             f"{prefix}_n_trades": ("Precio", "size"),
             f"{prefix}_total_mwh": ("Cantidad", "sum"),
             f"{prefix}_median": ("Precio", "median"),
-            "_pv": ("pv", "sum"),
+            "_price_volume": ("price_volume", "sum"),
         }
     )
-    g[f"{prefix}_vwap"] = g["_pv"] / g[f"{prefix}_total_mwh"].where(g[f"{prefix}_total_mwh"] > 0)
-    g[f"{prefix}_total_mwh"] = g[f"{prefix}_total_mwh"].round(3)
-    return g.drop(columns="_pv")
+    grouped[f"{prefix}_vwap"] = grouped["_price_volume"] / grouped[f"{prefix}_total_mwh"].where(grouped[f"{prefix}_total_mwh"] > 0)
+    grouped[f"{prefix}_total_mwh"] = grouped[f"{prefix}_total_mwh"].round(3)
+    return grouped.drop(columns="_price_volume")
 
 
-base = pd.read_csv(AUDIT_CSV, usecols=["contract_id", "day", "hour"])
-base["Contrato"] = base["contract_id"].str.split("|").str[1]
-base["delivery_start_cet"] = pd.to_datetime(base["Contrato"].str.split("-").str[0], format="%Y%m%d %H:%M")
-base["gate_closure_cet"] = base["delivery_start_cet"] - pd.Timedelta(hours=1)
+contracts = pd.read_csv(AUDIT_CSV, usecols=["contract_id", "day", "hour"])
+contracts["Contrato"] = contracts["contract_id"].str.split("|").str[1]
+contracts["delivery_start_cet"] = pd.to_datetime(contracts["Contrato"].str.split("-").str[0], format="%Y%m%d %H:%M")
+contracts["gate_closure_cet"] = contracts["delivery_start_cet"] - pd.Timedelta(hours=1)
 
-wanted = set(base["Contrato"])
-with zipfile.ZipFile(TRADES_ZIP) as zf:
-    parts = [
-        pd.read_csv(zf.open(f"trades_{day}.1"), sep=";", skiprows=2, encoding="latin-1", decimal=",", thousands=".", usecols=COLS)
+target_contracts = set(contracts["Contrato"])
+with zipfile.ZipFile(TRADES_ZIP) as trades_zip:
+    daily_trade_frames = [
+        pd.read_csv(
+            trades_zip.open(f"trades_{day}.1"),
+            sep=";",
+            skiprows=2,
+            encoding="latin-1",
+            decimal=",",
+            thousands=".",
+            usecols=TRADE_COLS,
+        )
         .dropna(subset=["Contrato"])
         .assign(day=int(day))
-        for day in base["day"].unique()
+        for day in contracts["day"].unique()
     ]
 
-trades = pd.concat(parts, ignore_index=True)
-trades = trades[trades["Contrato"].isin(wanted) & ((trades["Zona compra"] == AREA) | (trades["Zona venta"] == AREA))].copy()
-trades["ts"] = pd.to_datetime(trades["Momento casación"], dayfirst=True, format="mixed")
-trades = trades.merge(base[["contract_id", "day", "Contrato", "gate_closure_cet"]], on=["day", "Contrato"], how="inner")
-assert (trades["ts"] <= trades["gate_closure_cet"]).all(), "Found trade after gate closure"
+trades = pd.concat(daily_trade_frames, ignore_index=True)
+trades = trades[trades["Contrato"].isin(target_contracts) & ((trades["Zona compra"] == SPAIN_AREA) | (trades["Zona venta"] == SPAIN_AREA))].copy()
+trades["trade_timestamp"] = pd.to_datetime(trades["Momento casación"], dayfirst=True, format="mixed")
+trades = trades.merge(contracts[["contract_id", "day", "Contrato", "gate_closure_cet"]], on=["day", "Contrato"], how="inner")
+assert (trades["trade_timestamp"] <= trades["gate_closure_cet"]).all(), "Found trade after gate closure"
 
-trades["pv"] = trades["Precio"] * trades["Cantidad"]
-trades["is_es_only"] = (trades["Zona compra"] == AREA) & (trades["Zona venta"] == AREA)
+trades["price_volume"] = trades["Precio"] * trades["Cantidad"]
+trades["is_spain_only"] = (trades["Zona compra"] == SPAIN_AREA) & (trades["Zona venta"] == SPAIN_AREA)
 
-out = base[["contract_id", "day", "hour", "delivery_start_cet", "gate_closure_cet"]].set_index("contract_id")
-tot = trades.groupby("contract_id").agg(
-    last_trade_timestamp=("ts", "max"),
+late_summary = contracts[["contract_id", "day", "hour", "delivery_start_cet", "gate_closure_cet"]].set_index("contract_id")
+trade_totals = trades.groupby("contract_id").agg(
+    last_trade_timestamp=("trade_timestamp", "max"),
     n_trades_total=("Precio", "size"),
-    n_trades_spain_only_total=("is_es_only", "sum"),
+    n_trades_spain_only_total=("is_spain_only", "sum"),
 )
-tot["cross_border_share"] = ((tot["n_trades_total"] - tot["n_trades_spain_only_total"]) / tot["n_trades_total"]).round(4)
-out = out.join(tot)
+trade_totals["cross_border_share"] = (
+    (trade_totals["n_trades_total"] - trade_totals["n_trades_spain_only_total"]) / trade_totals["n_trades_total"]
+).round(4)
+late_summary = late_summary.join(trade_totals)
 
-for w in WINDOWS:
-    sub = trades[trades["ts"] >= trades["gate_closure_cet"] - pd.Timedelta(minutes=w)]
-    for scope, mask in (("spain_involved", slice(None)), ("spain_only", sub["is_es_only"])):
-        prefix = f"late_{w}m_{scope}"
-        out = out.join(agg_window(sub.loc[mask], prefix))
-        out[f"{prefix}_n_trades"] = out[f"{prefix}_n_trades"].fillna(0).astype(int)
-        out[f"{prefix}_total_mwh"] = out[f"{prefix}_total_mwh"].fillna(0.0)
+for window_min in WINDOW_MINUTES:
+    window_trades = trades[trades["trade_timestamp"] >= trades["gate_closure_cet"] - pd.Timedelta(minutes=window_min)]
+    for scope, mask in (("spain_involved", slice(None)), ("spain_only", window_trades["is_spain_only"])):
+        prefix = f"late_{window_min}m_{scope}"
+        late_summary = late_summary.join(agg_window(window_trades.loc[mask], prefix))
+        late_summary[f"{prefix}_n_trades"] = late_summary[f"{prefix}_n_trades"].fillna(0).astype(int)
+        late_summary[f"{prefix}_total_mwh"] = late_summary[f"{prefix}_total_mwh"].fillna(0.0)
 
-out = out.reset_index().sort_values(["day", "hour"]).reset_index(drop=True)
-out.to_csv(OUT_CSV, index=False)
+late_summary = late_summary.reset_index().sort_values(["day", "hour"]).reset_index(drop=True)
+late_summary.to_csv(OUT_CSV, index=False)
 
-print(f"Saved {len(out)} contracts to {OUT_CSV}")
-print(f"Median cross-border share (all trades in archive day): {out['cross_border_share'].median():.3f}")
+print(f"Saved {len(late_summary)} contracts to {OUT_CSV}")
+print(f"Median cross-border share (all trades in archive day): {late_summary['cross_border_share'].median():.3f}")
 print("\nContract coverage (out of 100):")
 for scope in ("spain_involved", "spain_only"):
-    for w in WINDOWS:
-        cnt = out[f"late_{w}m_{scope}_n_trades"]
-        print(f"  {scope:15s} {w:2d}m | >=1: {(cnt>=1).sum():3d} | >=3: {(cnt>=3).sum():3d} | >=5: {(cnt>=5).sum():3d}")
+    for window_min in WINDOW_MINUTES:
+        trade_counts = late_summary[f"late_{window_min}m_{scope}_n_trades"]
+        print(f"  {scope:15s} {window_min:2d}m | >=1: {(trade_counts>=1).sum():3d} | >=3: {(trade_counts>=3).sum():3d} | >=5: {(trade_counts>=5).sum():3d}")
 
-for w in (30, 60):
-    diff = (out[f"late_{w}m_spain_involved_vwap"] - out[f"late_{w}m_spain_only_vwap"]).abs().dropna()
-    print(f"Median |spain_involved - spain_only| {w}m VWAP: {diff.median():.3f} EUR/MWh (n={len(diff)})")
+for window_min in (30, 60):
+    scope_diff = (late_summary[f"late_{window_min}m_spain_involved_vwap"] - late_summary[f"late_{window_min}m_spain_only_vwap"]).abs().dropna()
+    print(f"Median |spain_involved - spain_only| {window_min}m VWAP: {scope_diff.median():.3f} EUR/MWh (n={len(scope_diff)})")
 
-da = pd.read_csv(DA_CSV, usecols=["contract_id", "da_price_es_eur_per_mwh"])
-m = out.merge(da, on="contract_id")
-prem = (m["da_price_es_eur_per_mwh"] - m["late_30m_spain_involved_vwap"]).dropna()
-print(f"DA minus late-30m VWAP (Ito-Reguant check): median={prem.median():.2f}, mean={prem.mean():.2f} EUR/MWh (n={len(prem)})")
+day_ahead = pd.read_csv(DAY_AHEAD_CSV, usecols=["contract_id", "da_price_es_eur_per_mwh"])
+merged_with_da = late_summary.merge(day_ahead, on="contract_id")
+da_premium = (merged_with_da["da_price_es_eur_per_mwh"] - merged_with_da["late_30m_spain_involved_vwap"]).dropna()
+print(f"DA minus late-30m VWAP (Ito-Reguant check): median={da_premium.median():.2f}, mean={da_premium.mean():.2f} EUR/MWh (n={len(da_premium)})")
