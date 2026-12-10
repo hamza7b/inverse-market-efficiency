@@ -1,0 +1,505 @@
+<title>Inverse Market Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: one column, two lanes (train in the lab, use on a real market), each drawn as a left-to-right flow. */
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --fg: #1c2421;
+  --muted: #55605b;
+  --line: #c9d0cc;
+  --accent: #2f5d8a;
+  --accent-bg: #e8eff6;
+  --hidden: #a86a12;
+  --hidden-bg: #fbf1e1;
+  --answer: #2e7a4f;
+  --answer-bg: #e5f3ea;
+  --warn: #b0413e;
+  --warn-bg: #f9e6e5;
+  --set: #6b4fa0;
+  --set-bg: #efe9f7;
+  --display: "Fraunces", Georgia, serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131816; --surface: #1b2220; --fg: #e7ecea; --muted: #a3aea9; --line: #36413d;
+    --accent: #8db6dd; --accent-bg: #1d2a36; --hidden: #e0a650; --hidden-bg: #2e2416;
+    --answer: #74c597; --answer-bg: #17291f; --warn: #e88583; --warn-bg: #321b1b;
+    --set: #b9a2e6; --set-bg: #261f33;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131816; --surface: #1b2220; --fg: #e7ecea; --muted: #a3aea9; --line: #36413d;
+  --accent: #8db6dd; --accent-bg: #1d2a36; --hidden: #e0a650; --hidden-bg: #2e2416;
+  --answer: #74c597; --answer-bg: #17291f; --warn: #e88583; --warn-bg: #321b1b;
+  --set: #b9a2e6; --set-bg: #261f33;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.wrap {
+  max-width: 1000px; margin: 0 auto;
+  padding-block: 32px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px;
+}
+h1 { font-family: var(--display); font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+.lede { margin: 8px 0 0; color: var(--muted); max-width: 65ch; }
+.lede strong { color: var(--fg); }
+section { display: grid; gap: 10px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h2 { font-size: 1.2rem; margin: 0; font-weight: 600; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.diagram svg { display: block; min-width: 760px; width: 100%; height: auto; }
+svg text { font-family: var(--body); }
+.t-h { fill: var(--fg); font-size: 15px; font-weight: 600; }
+.t-b { fill: var(--muted); font-size: 12.5px; }
+.t-m { fill: var(--fg); font-family: var(--mono); font-size: 12px; }
+.t-lab { fill: var(--muted); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.t-hidden { fill: var(--hidden); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.t-ans { fill: var(--answer); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.t-warn { fill: var(--warn); font-size: 12.5px; font-weight: 500; }
+.b-vis { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.b-hid { fill: var(--hidden-bg); stroke: var(--hidden); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.b-mod { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+.b-ans { fill: var(--answer-bg); stroke: var(--answer); stroke-width: 1.5; }
+.b-out { fill: var(--surface); stroke: var(--answer); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ar { fill: none; stroke: var(--fg); stroke-width: 1.6; }
+.ar-ans { fill: none; stroke: var(--answer); stroke-width: 1.6; }
+.ar-hid { fill: none; stroke: var(--hidden); stroke-width: 1.6; }
+.head { fill: var(--fg); }
+.head-ans { fill: var(--answer); }
+.head-hid { fill: var(--hidden); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid; }
+.sw.hid { background: var(--hidden-bg); border-color: var(--hidden); border-style: dashed; }
+.sw.vis { background: var(--surface); border-color: var(--line); }
+.sw.mod { background: var(--accent-bg); border-color: var(--accent); }
+.sw.ans { background: var(--answer-bg); border-color: var(--answer); }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.note { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+.note h3 { margin: 0 0 6px; font-size: 1rem; }
+.note p { margin: 0; color: var(--muted); }
+.note.warn { border-color: var(--warn); background: var(--warn-bg); }
+.note.warn h3 { color: var(--warn); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--fg); }
+.b-set { fill: var(--set-bg); stroke: var(--set); stroke-width: 1.5; }
+.ln { fill: none; stroke: var(--line); stroke-width: 2; }
+.mid { text-anchor: middle; }
+.t-sm { fill: var(--muted); font-size: 11.5px; }
+.t-wsm { fill: var(--warn); font-size: 11.5px; font-weight: 500; }
+.tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.tbl table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 13.5px; }
+.tbl th, .tbl td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.tag.ok { color: var(--answer); border-color: var(--answer); }
+.tag.bad { color: var(--warn); border-color: var(--warn); }
+.tag.off { color: var(--muted); border-color: var(--line); }
+.foot { font-size: 13px; color: var(--muted); margin: 0; max-width: 75ch; }
+.oneline { font-family: var(--display); font-size: 1.15rem; line-height: 1.4; border-top: 1px solid var(--line); padding-top: 18px; margin: 0; max-width: 60ch; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Asikis and Nax, the inverse framework</div>
+    <h1>How the model goes from bids and asks to a verdict on the market</h1>
+    <p class="lede">The model never guesses anyone's secret value. It reads <strong>only the bids and asks</strong> and guesses two things: the <strong>fair price</strong> and the <strong>efficiency</strong>. The secret values are used only in the lab, to compute the right answers for training.</p>
+  </header>
+
+  <div class="legend" aria-label="Legend">
+    <span><i class="sw hid"></i>Hidden from the model</span>
+    <span><i class="sw vis"></i>Visible data</span>
+    <span><i class="sw mod"></i>The model</span>
+    <span><i class="sw ans"></i>Answers (fair price, efficiency)</span>
+  </div>
+
+  <section>
+    <div class="eyebrow">Phase 1</div>
+    <h2>Training in the lab, where the answers are known</h2>
+    <div class="diagram">
+      <svg viewBox="0 0 960 330" role="img" aria-label="Lab training flow: secret values lead to traders acting, then to 22 numbers, then to the model. The secret values also give the answer key, which the model is checked against.">
+        <defs>
+          <marker id="h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+          <marker id="h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="head-ans" d="M0 0L10 5L0 10z"/></marker>
+          <marker id="h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="head-hid" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+
+        <!-- A: secret values -->
+        <rect class="b-hid" x="16" y="30" width="190" height="110" rx="8"/>
+        <text class="t-hidden" x="30" y="52">Hidden</text>
+        <text class="t-h" x="30" y="74">Secret values</text>
+        <text class="t-b" x="30" y="94">The experimenter gives</text>
+        <text class="t-b" x="30" y="110">each trader a value</text>
+        <text class="t-m" x="30" y="130">B 90 70 50 | S 30 60 80</text>
+
+        <!-- B: traders act -->
+        <rect class="b-vis" x="250" y="30" width="190" height="110" rx="8"/>
+        <text class="t-lab" x="264" y="52">Visible</text>
+        <text class="t-h" x="264" y="74">Traders act</text>
+        <text class="t-b" x="264" y="94">They post offers and</text>
+        <text class="t-b" x="264" y="110">some of them trade</text>
+        <text class="t-m" x="264" y="130">bids 62 55 | asks 68 75</text>
+
+        <!-- C: 22 numbers -->
+        <rect class="b-vis" x="484" y="30" width="190" height="110" rx="8"/>
+        <text class="t-lab" x="498" y="52">Visible</text>
+        <text class="t-h" x="498" y="74">22 numbers</text>
+        <text class="t-b" x="498" y="94">11 deciles of the bids</text>
+        <text class="t-b" x="498" y="110">and 11 of the asks,</text>
+        <text class="t-b" x="498" y="126">rescaled, every second</text>
+
+        <!-- D: model -->
+        <rect class="b-mod" x="718" y="30" width="226" height="110" rx="8"/>
+        <text class="t-lab" x="732" y="52">Model</text>
+        <text class="t-h" x="732" y="74">Learns the pattern</text>
+        <text class="t-b" x="732" y="94">"Markets that look like</text>
+        <text class="t-b" x="732" y="110">this have these answers"</text>
+        <text class="t-m" x="732" y="130">GBT, OB-RLM, CEMH</text>
+
+        <path class="ar" d="M206 85H248" marker-end="url(#h1)"/>
+        <path class="ar" d="M440 85H482" marker-end="url(#h1)"/>
+        <path class="ar" d="M674 85H716" marker-end="url(#h1)"/>
+
+        <!-- E: answer key -->
+        <rect class="b-ans" x="250" y="200" width="424" height="104" rx="8"/>
+        <text class="t-ans" x="264" y="222">Answer key</text>
+        <text class="t-h" x="264" y="244">Computed from the secret values</text>
+        <text class="t-m" x="264" y="268">Fair price (CEP)  = 65</text>
+        <text class="t-m" x="264" y="288">Efficiency  50 / 70 = 0.71</text>
+
+        <path class="ar-hid" d="M111 140V252H248" marker-end="url(#h3)"/>
+        <path class="ar-ans" d="M674 252H831V142" marker-end="url(#h2)"/>
+        <text class="t-ans" x="690" y="240">compare and correct</text>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Phase 2</div>
+    <h2>Using it on a real market, where the answers are unknown</h2>
+    <div class="diagram">
+      <svg viewBox="0 0 960 230" role="img" aria-label="Real market flow: secret values unknown, order book bids and asks, the same 22 numbers, the trained model, and a guessed fair price and efficiency with no answer key.">
+        <defs>
+          <marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+
+        <rect class="b-hid" x="16" y="30" width="160" height="110" rx="8"/>
+        <text class="t-hidden" x="30" y="52">Hidden</text>
+        <text class="t-h" x="30" y="74">Secret values</text>
+        <text class="t-b" x="30" y="94">Nobody knows them.</text>
+        <text class="t-b" x="30" y="110">No answer key</text>
+        <text class="t-b" x="30" y="126">can be computed</text>
+
+        <rect class="b-vis" x="206" y="30" width="160" height="110" rx="8"/>
+        <text class="t-lab" x="220" y="52">Visible</text>
+        <text class="t-h" x="220" y="74">Order book</text>
+        <text class="t-b" x="220" y="94">Bids and asks from</text>
+        <text class="t-b" x="220" y="110">Polymarket or Kalshi</text>
+        <text class="t-m" x="220" y="130">bid 0.08 | ask 0.085</text>
+
+        <rect class="b-vis" x="396" y="30" width="160" height="110" rx="8"/>
+        <text class="t-lab" x="410" y="52">Visible</text>
+        <text class="t-h" x="410" y="74">Same 22 numbers</text>
+        <text class="t-b" x="410" y="94">Built by our</text>
+        <text class="t-b" x="410" y="110">converter, in the lab</text>
+        <text class="t-b" x="410" y="126">format</text>
+
+        <rect class="b-mod" x="586" y="30" width="160" height="110" rx="8"/>
+        <text class="t-lab" x="600" y="52">Model</text>
+        <text class="t-h" x="600" y="74">Trained model</text>
+        <text class="t-b" x="600" y="94">Trained in phase 1,</text>
+        <text class="t-b" x="600" y="110">not changed here</text>
+
+        <rect class="b-out" x="776" y="30" width="168" height="110" rx="8"/>
+        <text class="t-ans" x="790" y="52">Guess</text>
+        <text class="t-h" x="790" y="74">Fair price</text>
+        <text class="t-h" x="790" y="94">Efficiency</text>
+        <text class="t-b" x="790" y="118">No key to grade them</text>
+
+        <path class="ar" d="M366 85H394" marker-end="url(#g1)"/>
+        <path class="ar" d="M556 85H584" marker-end="url(#g1)"/>
+        <path class="ar" d="M746 85H774" marker-end="url(#g1)"/>
+        <text class="t-b" x="180" y="60" opacity="0">.</text>
+
+        <text class="t-warn" x="16" y="182">Without an answer key, trust has to come from other checks:</text>
+        <text class="t-b" x="16" y="204">a simulated market with known values, a market with observable costs, or calibration against outcomes.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Mind map</div>
+    <h2>The models, their inputs and their settings</h2>
+    <p class="lede" style="margin:0">Each model reads some inputs, guesses one output, and may be split by setting. A setting is the situation inside a round: which round it is, and how many deals have happened so far.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 960 530" role="img" aria-label="Mind map. Center: the inverse model. Inputs: 22 numbers from the order book, and the last deal price. Settings: round 1 to 5, and deals 0 to 5. Outputs: fair price and efficiency. Models: EMH baseline, CEMH for fair price, OB-RLM for efficiency, GBT CEP for fair price, GBT AE for efficiency.">
+        <!-- branch lines -->
+        <path class="ln" d="M480 235V166"/>
+        <path class="ln" d="M480 130L345 90"/>
+        <path class="ln" d="M480 130L615 90"/>
+        <path class="ln" d="M385 270H335"/>
+        <path class="ln" d="M225 270L196 181"/>
+        <path class="ln" d="M225 270L196 361"/>
+        <path class="ln" d="M575 270H625"/>
+        <path class="ln" d="M735 270L770 77"/>
+        <path class="ln" d="M735 270L770 152"/>
+        <path class="ln" d="M735 270L770 227"/>
+        <path class="ln" d="M735 270L770 302"/>
+        <path class="ln" d="M735 270L770 377"/>
+        <path class="ln" d="M480 305V372"/>
+        <path class="ln" d="M480 408L365 450"/>
+        <path class="ln" d="M480 408L595 450"/>
+
+        <!-- center -->
+        <rect class="b-mod" x="385" y="235" width="190" height="70" rx="10"/>
+        <text class="t-h mid" x="480" y="264">The inverse model</text>
+        <text class="t-b mid" x="480" y="284">guesses from the visible book</text>
+
+        <!-- outputs -->
+        <rect class="b-ans" x="420" y="130" width="120" height="36" rx="18"/>
+        <text class="t-ans mid" x="480" y="152">Outputs</text>
+        <rect class="b-ans" x="250" y="40" width="190" height="50" rx="8"/>
+        <text class="t-h" x="264" y="60">Fair price (CEP)</text>
+        <text class="t-sm" x="264" y="78">where supply meets demand</text>
+        <rect class="b-ans" x="520" y="40" width="190" height="50" rx="8"/>
+        <text class="t-h" x="534" y="60">Efficiency (AE)</text>
+        <text class="t-sm" x="534" y="78">share of the best gain, 0 to 1</text>
+
+        <!-- inputs -->
+        <rect class="b-vis" x="225" y="252" width="110" height="36" rx="18"/>
+        <text class="t-lab mid" x="280" y="274">Inputs</text>
+        <rect class="b-vis" x="16" y="150" width="180" height="62" rx="8"/>
+        <text class="t-h" x="28" y="170">22 numbers</text>
+        <text class="t-sm" x="28" y="188">11 bid and 11 ask deciles</text>
+        <text class="t-sm" x="28" y="204">of the order book</text>
+        <rect class="b-vis" x="16" y="330" width="180" height="62" rx="8"/>
+        <text class="t-h" x="28" y="350">Last deal price</text>
+        <text class="t-sm" x="28" y="368">price of the latest trade</text>
+        <text class="t-wsm" x="28" y="384">Polymarket: missing</text>
+
+        <!-- models -->
+        <rect class="b-mod" x="625" y="252" width="110" height="36" rx="18"/>
+        <text class="t-lab mid" x="680" y="274">Models</text>
+        <rect class="b-vis" x="770" y="48" width="176" height="58" rx="8"/>
+        <text class="t-h" x="782" y="70">EMH (baseline)</text>
+        <text class="t-sm" x="782" y="90">price = last deal, AE = 1</text>
+        <rect class="b-vis" x="770" y="123" width="176" height="58" rx="8"/>
+        <text class="t-h" x="782" y="145">CEMH → fair price</text>
+        <text class="t-sm" x="782" y="165">last price, rule per deals</text>
+        <rect class="b-vis" x="770" y="198" width="176" height="58" rx="8"/>
+        <text class="t-h" x="782" y="220">OB-RLM → efficiency</text>
+        <text class="t-sm" x="782" y="240">22 numbers, model per round</text>
+        <rect class="b-vis" x="770" y="273" width="176" height="58" rx="8"/>
+        <text class="t-h" x="782" y="295">GBT CEP → fair price</text>
+        <text class="t-sm" x="782" y="315">22 numbers, one model</text>
+        <rect class="b-vis" x="770" y="348" width="176" height="58" rx="8"/>
+        <text class="t-h" x="782" y="370">GBT AE → efficiency</text>
+        <text class="t-sm" x="782" y="390">22 numbers, one model</text>
+
+        <!-- settings -->
+        <rect class="b-set" x="420" y="372" width="120" height="36" rx="18"/>
+        <text class="t-lab mid" x="480" y="394" style="fill:var(--set)">Settings</text>
+        <rect class="b-set" x="270" y="450" width="190" height="66" rx="8"/>
+        <text class="t-h" x="282" y="470">Round 1 to 5</text>
+        <text class="t-sm" x="282" y="488">OB-RLM fits one per round</text>
+        <text class="t-wsm" x="282" y="505">Polymarket: round 1 only</text>
+        <rect class="b-set" x="500" y="450" width="190" height="66" rx="8"/>
+        <text class="t-h" x="512" y="470">Deals 0 to 5</text>
+        <text class="t-sm" x="512" y="488">CEMH fits one per count</text>
+        <text class="t-wsm" x="512" y="505">Polymarket: 0 deals only</text>
+      </svg>
+    </div>
+
+    <div class="tbl">
+      <table>
+        <thead>
+          <tr><th>Model</th><th>Guesses</th><th>Reads</th><th>Split by setting</th><th>Error on Lin, all / round 1 with 0 deals</th><th>On Polymarket</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>EMH</strong></td><td>Both</td><td>Last deal price</td><td>No</td><td class="n">not run here</td><td><span class="tag off">needs trades</span></td></tr>
+          <tr><td><strong>CEMH</strong></td><td>Fair price</td><td>Last deal price only</td><td>One rule per number of deals (fair price = factor × last price)</td><td class="n">18% / cannot run</td><td><span class="tag bad">skipped, no trades</span></td></tr>
+          <tr><td><strong>OB-RLM</strong></td><td>Efficiency</td><td>22 numbers</td><td>One model per round, trained on rounds up to that one</td><td class="n">17% / 20%</td><td><span class="tag ok">ran</span> round-1 model</td></tr>
+          <tr><td><strong>GBT CEP</strong></td><td>Fair price</td><td>22 numbers</td><td>No, one model for everything</td><td class="n">18% / 71%</td><td><span class="tag bad">ran, near-constant</span></td></tr>
+          <tr><td><strong>GBT AE</strong></td><td>Efficiency</td><td>22 numbers</td><td>No, one model for everything</td><td class="n">8% / 8%</td><td><span class="tag ok">ran</span> cannot check</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="foot">Errors are median absolute percentage errors from our rerun of <code>lin_eval.py</code>: trained on all of Ikica, tested on the Lin lab data. The GBT models never see the round or the deal count. Their error still changes by setting because the book itself looks different early in a round. EMH is the paper's naive baseline and is not part of <code>lin_eval.py</code>.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Field data</div>
+    <h2>Polymarket vs Kalshi on the settings</h2>
+    <p class="lede" style="margin:0">On Polymarket the model only ever saw round 1 with 0 deals, its hardest setting. Kalshi's 15-minute markets give natural rounds and real deal counts, so the model can run in all its settings.</p>
+    <div class="tbl">
+      <table>
+        <thead>
+          <tr><th></th><th>Polymarket (Iran)</th><th>Kalshi 15 min</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Round</strong></td><td>Invented 2-minute windows</td><td><span class="tag ok">natural</span> one market = one round</td></tr>
+          <tr><td><strong>Round number</strong></td><td>Always 1</td><td>1, or higher if traders learn <span class="tag off">open choice</span></td></tr>
+          <tr><td><strong>Deals</strong></td><td><span class="tag bad">always 0</span> no trades in our file</td><td>Real count from free public trades. One market had 44,361 trades in 15 minutes, so "5+ deals" is reached within seconds</td></tr>
+          <tr><td><strong>Last deal price</strong></td><td><span class="tag bad">missing</span></td><td><span class="tag ok">available</span> every trade, free, past markets included</td></tr>
+          <tr><td><strong>Order book</strong></td><td>Paid snapshots, 25 levels</td><td>Free, full depth (155 and 124 levels seen), but <span class="tag bad">current book only</span>. History must be recorded live</td></tr>
+          <tr><td><strong>Trader identity</strong></td><td>Wallets in on-chain fills</td><td><span class="tag bad">none</span> trades show price, size, time and taker side only</td></tr>
+          <tr><td><strong>Round length</strong></td><td>2 min (our choice)</td><td>15 min, needs matching to the lab's 2 min</td></tr>
+          <tr><td><strong>Result known</strong></td><td>Months later</td><td><span class="tag ok">after 15 minutes</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="foot">Kalshi does not fix the overlap problem, since its books also show only waiting offers. It does not fix private values either, because everyone bets on the same bitcoin move. Checked on 28 Nov 2026 against Kalshi's public API and docs: there is no historical order book. Recording it needs a free API key for the WebSocket feed, or polling the public order book endpoint.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Retraining</div>
+    <h2>Lab data rebuilt from waiting offers only</h2>
+    <p class="lede" style="margin:0">The paper's lab features keep the offers of traders who already traded. A real book drops them. We rebuilt the Ikica features without them (the rebuilt paper features match the shipped ones exactly) and retrained the same models.</p>
+    <div class="tbl">
+      <table>
+        <thead>
+          <tr><th>Overlap of buy and sell offers</th><th>Share of seconds</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Lab, paper's features</td><td class="n">90.2%</td></tr>
+          <tr><td>Lab, waiting offers only</td><td class="n">3.5%</td></tr>
+          <tr><td>Polymarket and Kalshi</td><td class="n">0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin:8px 0 0;font-size:1rem">Test 1: lab markets the model never saw (answer key known)</h3>
+    <div class="tbl">
+      <table>
+        <thead>
+          <tr><th>Model</th><th>Guesses</th><th>Error, paper's features</th><th>Error, waiting only</th><th>Change</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>GBT AE</strong></td><td>Efficiency</td><td class="n">9.6%</td><td class="n">8.5%</td><td><span class="tag ok">better</span></td></tr>
+          <tr><td><strong>OB-RLM</strong></td><td>Efficiency</td><td class="n">13.2%</td><td class="n">11.7%</td><td><span class="tag ok">better</span></td></tr>
+          <tr><td><strong>GBT CEP</strong></td><td>Fair price</td><td class="n">5.2%</td><td class="n">6.2%</td><td><span class="tag bad">a bit worse</span></td></tr>
+          <tr><td><strong>GBT CEP</strong>, round 1 before any trade</td><td>Fair price</td><td class="n">11.1%</td><td class="n">17.2%</td><td><span class="tag bad">worse</span></td></tr>
+          <tr><td><strong>CEMH</strong> (reference, no order book)</td><td>Fair price</td><td class="n">7.0%</td><td class="n">7.0%</td><td><span class="tag off">same</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="foot">Median absolute percentage error, 5-fold split by market on Ikica (rounds 1 to 5, first 120 s, no dynamic treatments), same model code as <code>lin_eval.py</code>. These are lower than the Lin numbers above because the test markets come from the same experiment.</p>
+
+    <h3 style="margin:8px 0 0;font-size:1rem">Test 2: real markets (no answer key)</h3>
+    <div class="tbl">
+      <table>
+        <thead>
+          <tr><th></th><th>Paper's features</th><th>Waiting only</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Kalshi fair price</strong></td><td>Middle + 2.6 cents</td><td>Middle + 1.3 cents</td></tr>
+          <tr><td><strong>Polymarket fair price</strong></td><td>Middle + about 1 cent</td><td>Middle + about 0.5 cents</td></tr>
+          <tr><td><strong>Inside the buy-sell gap</strong> (Polymarket)</td><td class="n">under 2%</td><td class="n">about 20%</td></tr>
+          <tr><td><strong>Kalshi efficiency</strong></td><td>About 0.90, constant</td><td>About 0.80, constant</td></tr>
+          <tr><td><strong>Predicts the next price move</strong></td><td><span class="tag bad">no</span></td><td><span class="tag bad">no</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notes">
+      <div class="note warn">
+        <h3>Surprise: the price model is almost empty</h3>
+        <p>The paper's GBT fair-price model has <span class="num">3</span> trees and gives nearly the same scaled answer everywhere, in the lab too. In the lab, "middle of all offers plus a bit" lands near the fair price. In a real market it is just the market price.</p>
+      </div>
+      <div class="note">
+        <h3>What this means</h3>
+        <p>The fix costs nothing for efficiency. The price part needs a better model, which is part 2 of the professor's plan.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Simulated market</div>
+    <h2>Robot traders with known values: an answer key outside the lab</h2>
+    <p class="lede" style="margin:0">Robots get secret values copied from real lab games. A buyer never bids above its value and a seller never asks below its cost, with random markups copied from the lab. Matching follows the lab's rule. The fair price and efficiency are computed with the paper's own code. Then we break one lab rule at a time. Each scenario has 1,000 rounds.</p>
+
+    <h3 style="margin:8px 0 0;font-size:1rem">Check: the base scenario looks like the lab</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th></th><th>Lab</th><th>Simulation</th></tr></thead>
+        <tbody>
+          <tr><td>Traders per round</td><td class="n">15</td><td class="n">16</td></tr>
+          <tr><td>Offers per round</td><td class="n">77</td><td class="n">78</td></tr>
+          <tr><td>Trades per round</td><td class="n">5</td><td class="n">6</td></tr>
+          <tr><td>Fair price (median)</td><td class="n">108</td><td class="n">108</td></tr>
+          <tr><td>Efficiency (median)</td><td class="n">0.90</td><td class="n">0.96 <span class="tag off">robots more efficient</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin:8px 0 0;font-size:1rem">Scenarios: error against the answer key (lower is better)</h3>
+    <div class="tbl">
+      <table>
+        <thead>
+          <tr><th>Scenario</th><th>Lab rule broken</th><th>True efficiency</th><th>Efficiency: model / always 1</th><th>Price: model (waiting only) / paper features</th><th>Price: last trade / book middle</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Lab rules</strong></td><td>None</td><td class="n">0.96</td><td class="n">5.7% / <strong>4.7%</strong></td><td class="n">19.3% / 8.6%</td><td class="n">9.7% / 10.9%</td></tr>
+          <tr><td><strong>Fewer offers</strong></td><td>None, but some good trades never happen</td><td class="n">0.83</td><td class="n"><strong>10.8%</strong> / 20.3%</td><td class="n">16.0% / <strong>11.1%</strong></td><td class="n">13.1% / 12.4%</td></tr>
+          <tr><td><strong>News shock</strong></td><td>Stable values (all values jump at 60 s)</td><td class="n">0.96</td><td class="n">5.8% / <strong>4.9%</strong></td><td class="n">21.4% / 12.8%</td><td class="n"><strong>12.7%</strong> / 14.0%</td></tr>
+          <tr><td><strong>Speculators</strong></td><td>No resale (4 robots buy to resell)</td><td class="n">0.50</td><td class="n"><strong>65%</strong> / 86%</td><td class="n">22.9% / <strong>11.9%</strong></td><td class="n">13.0% / 12.4%</td></tr>
+          <tr><td><strong>Big crowd</strong></td><td>Few traders (5 times more)</td><td class="n">0.97</td><td class="n">6.3% / <strong>3.6%</strong></td><td class="n">12.9% / <strong>5.6%</strong></td><td class="n">5.9% / 6.8%</td></tr>
+          <tr><td><strong>Near-common value</strong></td><td>Private values (all close to one value)</td><td class="n">0.50</td><td class="n"><strong>49%</strong> / 77%</td><td class="n">5.5% / 8.5%</td><td class="n">6.0% / <strong>3.9%</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="foot">Median absolute percentage error over all seconds of the first 120 s, rounds 1 to 5. "Model" for efficiency is GBT trained on waiting-only lab features. Bold marks the best in each pair. Robots are zero-intelligence traders (Gode and Sunder 1993): they do not learn or read the book, so these are tests of the models, not of human behaviour.</p>
+
+    <div class="notes">
+      <div class="note warn">
+        <h3>Price: the model never beats simple guesses</h3>
+        <p>In every scenario, the last trade price or the middle of the book is as good as or better than the waiting-only price model. Even under lab rules it is off by <span class="num">19%</span>.</p>
+      </div>
+      <div class="note warn">
+        <h3>Efficiency: right only when it is high</h3>
+        <p>When true efficiency is near 1, guessing "1" does as well. When efficiency falls (speculators, shared values), the model does better than "1" but is still off by <span class="num">50%</span> or more.</p>
+      </div>
+      <div class="note">
+        <h3>Rules that hurt most</h3>
+        <p>Resale (speculators) and shared values break the efficiency guess. These are the two rules prediction markets break.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">What we found so far</div>
+    <div class="notes">
+      <div class="note">
+        <h3>Phase 1 works</h3>
+        <p>We reran the paper's code and got its exact numbers. On the lab data, the best model is off by about <span class="num">8%</span> on efficiency.</p>
+      </div>
+      <div class="note warn">
+        <h3>Phase 2 breaks</h3>
+        <p>Lab bids and asks overlap <span class="num">85%</span> of the time. Real books overlap <span class="num">0%</span>. The model never saw that, so it gives the same price guess every second.</p>
+      </div>
+      <div class="note">
+        <h3>Fix tested</h3>
+        <p>Waiting-only lab features cut overlap from <span class="num">90%</span> to <span class="num">3.5%</span>. Efficiency accuracy holds. The price model stays a near-constant.</p>
+      </div>
+      <div class="note">
+        <h3>Simulated market</h3>
+        <p>With a known answer key, the price model never beats the last trade price or the book middle. The efficiency guess breaks with resale and shared values, the two rules prediction markets break.</p>
+      </div>
+      <div class="note">
+        <h3>Next</h3>
+        <p>Build a price and efficiency model that beats the simple guesses, first in the lab and the simulation, then on Kalshi.</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="oneline">Bids and asks go in. Fair price and efficiency come out. The secret values are only the answer key used for training.</p>
+</div>

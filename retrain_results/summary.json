@@ -1,0 +1,70 @@
+{
+  "ae_ob_rlm": {
+    "running": {
+      "overall": 0.13151199276589917,
+      "round_1_no_deals": 0.2713467002814826,
+      "round_1_with_deals": 0.15714502728769386,
+      "round_ge2_no_deals": 0.15006931088688832,
+      "round_ge2_with_deals": 0.12468847967106832
+    },
+    "live": {
+      "overall": 0.11714726551701987,
+      "round_1_no_deals": 0.23638414746079317,
+      "round_1_with_deals": 0.15591633342532957,
+      "round_ge2_no_deals": 0.1108056492095989,
+      "round_ge2_with_deals": 0.1094971741569301
+    }
+  },
+  "ae_gbt": {
+    "running": {
+      "overall": 0.09604675766907222,
+      "round_1_no_deals": 0.3086015534755331,
+      "round_1_with_deals": 0.14080245493407084,
+      "round_ge2_no_deals": 0.0919287479589399,
+      "round_ge2_with_deals": 0.09187268572840235
+    },
+    "live": {
+      "overall": 0.08536767959910296,
+      "round_1_no_deals": 0.31046843182256534,
+      "round_1_with_deals": 0.14271407052556348,
+      "round_ge2_no_deals": 0.0872576849553317,
+      "round_ge2_with_deals": 0.08035468523437672
+    }
+  },
+  "cep_gbt": {
+    "running": {
+      "overall": 0.05225364808433739,
+      "round_1_no_deals": 0.11148775432738071,
+      "round_1_with_deals": 0.0748275969386084,
+      "round_ge2_no_deals": 0.09149228449992648,
+      "round_ge2_with_deals": 0.04594847857288345
+    },
+    "live": {
+      "overall": 0.06205613808566628,
+      "round_1_no_deals": 0.17247732245045888,
+      "round_1_with_deals": 0.09406939481638248,
+      "round_ge2_no_deals": 0.09765280784979402,
+      "round_ge2_with_deals": 0.051648456096967645
+    }
+  },
+  "cep_cemh": {
+    "running": {
+      "overall": 0.06979983099406221,
+      "round_1_no_deals": 1.0,
+      "round_1_with_deals": 0.08932682791628348,
+      "round_ge2_no_deals": 1.0,
+      "round_ge2_with_deals": 0.052023641786118034
+    },
+    "live": {
+      "overall": 0.06979983099406221,
+      "round_1_no_deals": 1.0,
+      "round_1_with_deals": 0.08932682791628348,
+      "round_ge2_no_deals": 1.0,
+      "round_ge2_with_deals": 0.052023641786118034
+    }
+  },
+  "gbt_cep_scaled_sd": {
+    "running": null,
+    "live": null
+  }
+}

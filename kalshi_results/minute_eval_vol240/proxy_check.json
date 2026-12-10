@@ -1,0 +1,15 @@
+{
+  "n_markets": 1328,
+  "agree_last_minute_avg": 0.9743975903614458,
+  "agree_last_close": 0.9518072289156626,
+  "n_disagree": 34,
+  "disagree_median_abs_gap_usd": 4.447500000002037,
+  "expiration_value_minus_coinbase_mean_usd": 3.4791039156624755,
+  "expiration_value_minus_coinbase_median_abs_usd": 5.554999999996653,
+  "strike_minus_coinbase_open_median_abs_usd": 5.552499999997963,
+  "result_matches_expiration_value": 1.0,
+  "coinbase_missing_minutes_filled": 0,
+  "vol_window_minutes": 240,
+  "max_spread": 0.1,
+  "bootstrap_draws": 1000
+}

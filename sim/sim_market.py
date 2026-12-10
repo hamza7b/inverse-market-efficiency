@@ -339,6 +339,9 @@ def simulate(cfg=Config()):
                 continue
             o = pd.DataFrame(r.rows)
             o["treatment"], o["game"], o["round"] = cfg.name, game, rnd
+            real = o[o["id"] < 10000]
+            if real["side"].nunique() < 2:  # only buyers or only sellers posted: no fair price; skip round
+                continue
             ce, got, ae = answer_key(r, o.loc[o["id"] < 10000, "id"].unique())
             deal_t = np.array([d[0] for d in r.deals]); deal_p = np.array([d[1] for d in r.deals])
             snap = pd.DataFrame({"time": np.sort(o["time"].unique())})

@@ -5,3 +5,6 @@ scikit-learn
 catboost
 statsmodels
 patsy
+scipy
+matplotlib
+requests

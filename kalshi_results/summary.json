@@ -1,0 +1,122 @@
+{
+  "KXBTC15M_level_live_k10": {
+    "markets": 7,
+    "seconds": 5971,
+    "cep_gbt_minus_mid_median_cents": 2.6,
+    "cep_gbt_inside_spread_pct": 0.0,
+    "cep_gbt_corr_with_mid": 0.999,
+    "cep_gbt_corr_dev_vs_mid_change_60s": -0.047,
+    "cep_cemh_minus_mid_median_cents": 0.86,
+    "cep_cemh_inside_spread_pct": 21.4,
+    "cep_cemh_corr_with_mid": 0.999,
+    "cep_cemh_corr_dev_vs_mid_change_60s": 0.027,
+    "cep_gbt_scaled_sd": 0.0005,
+    "ae_ob_rlm_q10_q50_q90": [
+      0.693,
+      0.693,
+      0.694
+    ],
+    "ae_gbt_q10_q50_q90": [
+      0.897,
+      0.897,
+      0.903
+    ],
+    "brier_by_second": {
+      "30": {
+        "n": 6,
+        "mid": 0.2,
+        "last_trade": 0.201,
+        "gbt_cep": 0.194,
+        "cemh": 0.198
+      },
+      "120": {
+        "n": 7,
+        "mid": 0.17,
+        "last_trade": 0.172,
+        "gbt_cep": 0.164,
+        "cemh": 0.169
+      },
+      "300": {
+        "n": 7,
+        "mid": 0.186,
+        "last_trade": 0.18,
+        "gbt_cep": 0.18,
+        "cemh": 0.178
+      },
+      "600": {
+        "n": 7,
+        "mid": 0.151,
+        "last_trade": 0.151,
+        "gbt_cep": 0.144,
+        "cemh": 0.148
+      },
+      "840": {
+        "n": 5,
+        "mid": 0.2,
+        "last_trade": 0.271,
+        "gbt_cep": 0.196,
+        "cemh": 0.269
+      }
+    }
+  },
+  "KXBTC15M_level_live_kall": {
+    "markets": 7,
+    "seconds": 5971,
+    "cep_gbt_minus_mid_median_cents": 27.54,
+    "cep_gbt_inside_spread_pct": 0.0,
+    "cep_gbt_corr_with_mid": 0.952,
+    "cep_gbt_corr_dev_vs_mid_change_60s": -0.07,
+    "cep_cemh_minus_mid_median_cents": 0.86,
+    "cep_cemh_inside_spread_pct": 21.4,
+    "cep_cemh_corr_with_mid": 0.999,
+    "cep_cemh_corr_dev_vs_mid_change_60s": 0.027,
+    "cep_gbt_scaled_sd": 0.0039,
+    "ae_ob_rlm_q10_q50_q90": [
+      0.571,
+      0.707,
+      0.755
+    ],
+    "ae_gbt_q10_q50_q90": [
+      0.887,
+      0.91,
+      0.918
+    ],
+    "brier_by_second": {
+      "30": {
+        "n": 6,
+        "mid": 0.2,
+        "last_trade": 0.201,
+        "gbt_cep": 0.208,
+        "cemh": 0.198
+      },
+      "120": {
+        "n": 7,
+        "mid": 0.17,
+        "last_trade": 0.172,
+        "gbt_cep": 0.173,
+        "cemh": 0.169
+      },
+      "300": {
+        "n": 7,
+        "mid": 0.186,
+        "last_trade": 0.18,
+        "gbt_cep": 0.189,
+        "cemh": 0.178
+      },
+      "600": {
+        "n": 7,
+        "mid": 0.151,
+        "last_trade": 0.151,
+        "gbt_cep": 0.126,
+        "cemh": 0.148
+      },
+      "840": {
+        "n": 5,
+        "mid": 0.2,
+        "last_trade": 0.271,
+        "gbt_cep": 0.135,
+        "cemh": 0.269
+      }
+    }
+  }
+}
