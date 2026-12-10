@@ -52,13 +52,13 @@ What I take from it:
 - With resale or near-common values the efficiency model is badly wrong (59-68% error).
 - The paper's price model beats the book midpoint in lab-like markets and with market makers, but loses to it with near-common values and with learning traders.
 
-`sim_masks.py` hides part of the order book (5 seeds, lab base): hiding whole traders hurts the price estimate more than deleting single orders.
+`sim_masks.py` hides part of the order book (20 seeds, lab base): hiding whole traders hurts the price estimate more than deleting single orders.
 
 ## Not done yet
 
 - Robots are not matched to the real lab yet.
 - 20 seeds show stability, it is not a formal test.
-- The masks are not yet scenarios of their own, and the common-value dial is not in this branch.
+- The common-value dial is not in this branch.
 
 ## Files
 

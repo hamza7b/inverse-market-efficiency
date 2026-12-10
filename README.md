@@ -65,6 +65,10 @@ Robot traders with values we choose, so the true AE and CEP are known. 20 seeds 
 | near common value | 0.46 | 59.0 | 88.2 | 8.6 | 3.9 | 6.0 |
 | learning traders | 0.90 | 6.7 | 11.6 | 7.2 | 5.7 | 7.6 |
 | market makers | 0.74 | 18.8 | 24.6 | 7.8 | 10.2 | 10.2 |
+| 40% of traders visible | 0.96 | 5.2 | 4.8 | 12.4 | 13.3 | 9.4 |
+| 40% of orders visible | 0.96 | 5.8 | 4.8 | 11.3 | 11.0 | 9.4 |
+
+The last two rows hide part of the book in the lab case. The book mid only exists when both sides are visible, so in those rows it is scored on fewer snapshots than the model.
 
 - The AE model (trained on waiting orders) beats "AE = 1" when efficiency varies. It loses when efficiency is about 0.96.
 - With speculators and near-common values the AE error is very large (59 to 68%).
@@ -72,11 +76,12 @@ Robot traders with values we choose, so the true AE and CEP are known. 20 seeds 
 - The retrained (waiting-only) price model never beats the book mid.
 - Robot settings are design choices, not fitted to data.
 
-### Missing information (5 seeds, lab case)
+### Missing information (20 seeds, lab case)
 
-- Hiding whole traders hurts the price estimate more than deleting single orders: with 20% visible, 13.0% against 10.9% after the first trade.
-- Below about 40% visible, the paper model loses to the last trade price (8.7%).
-- Before the first trade all methods are within noise of each other. The AE model barely moves.
+- Hiding whole traders hurts the price estimate more than deleting single orders: with 20% visible, 16.8% against 14.2% after the first trade.
+- On the same snapshots, the paper model beats the visible mid at every level after the first trade (18 to 20 of 20 seeds).
+- Its edge over the last trade price is gone at 80% visible, and it is behind at 60% and below.
+- Before the first trade all methods are within noise of each other. The AE model barely moves and still loses to "AE = 1".
 
 ![Error against the share of the book that is visible](sim_results/fig_masks.png)
 

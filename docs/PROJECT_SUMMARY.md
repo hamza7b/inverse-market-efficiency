@@ -92,12 +92,13 @@ Read this first in a new session instead of the old history. Last updated 2026-1
 - **The paper-grid model is almost constant** (checked on all Ikica, paper features): on the row-normalized scale its predictions vary with sd 0.007 (median) and 0.06 (10th/90th) against a target sd of 5.5. So it is close to `row median of the features + fixed number x row spread` and barely uses the book shape. The same grid is behind the paper's CEP GBT. Worth telling Nax.
 - Not tested: tuned larger models, conformal widening of the interval. Not yet sent to Nax.
 
-## Missing-information masks in the simulator (2026-12-08, `sim_masks.py`)
-- Base: simulated `lab` market (nothing broken), 5 seeds. Two masks at 80/60/40/20% visible: **hide traders** (all orders of a hidden trader vanish) and **delete orders** (each order vanishes at random). Only the book is masked; trade tape and answer key stay complete. Baseline: midpoint of the visible book under the same mask, compared on the same rows (rows with both sides visible). Results `sim_results/masks_summary.csv`, `masks_all.csv`, `fig_masks.png`.
-- **After the first trade** (median abs % error of the fair price, rows with a visible mid): paper GBT 6.5% with the full book, best of all, and beats the visible mid in 5/5 seeds down to 40% visible. Error grows as less is visible; **hiding traders hurts more than deleting orders** at the same visible share (20% visible: paper GBT 13.0% vs 10.9%; visible mid 14.4% vs 11.3%), which is Prof. Nax's point. Below about 40% visible the paper model loses to the last trade price (8.7%, not masked).
-- **Before the first trade:** all methods 16 to 20% and within seed noise of each other; masks change little.
-- **Efficiency:** the AE GBT barely moves with masks (5.3 to 5.8%) and still loses to "always 1" (4.5 to 5.1%) in this lab-like market, so masks say nothing new about AE here.
-- Weak: 5 seeds, lab base only; per-seed medians averaged.
+## Missing-information masks in the simulator (20 seeds since 2026-12-10, `sim_masks.py`)
+- Base: simulated `lab` market. Two masks at 80/60/40/20% visible: **hide traders** and **delete orders**. Only the book is masked; trade tape and answer key stay complete. Results `sim_results/masks_summary.csv`, `masks_all.csv`, `masks_scenarios.csv` (rows to sit next to the scenario table), `fig_masks.png`. The nothing-hidden row reproduces the lab row of `seeds_summary.csv`.
+- All snapshots, 40% visible: paper price model 12.4% (traders hidden) and 11.3% (orders deleted) vs 9.0% full book; last trade 9.4%; AE model 5.2% / 5.8% vs "always 1" 4.8%.
+- **Hiding traders hurts more than deleting orders**: after the first trade at 20% visible, 16.8% vs 14.2% (all snapshots), 12.7% vs 10.9% (snapshots with a visible mid).
+- On the same rows the paper model beats the visible mid at every level after the first trade (18 to 20/20 seeds). Before the first trade it is within noise.
+- **Correction to the 5-seed note:** it said the model loses to the last trade below 40% visible, but it compared different rows. On all snapshots the model's edge over the last trade (9.0 vs 9.4) is gone at 80% visible (9.4) and it is behind at 60% and below.
+- Limit: lab base only.
 
 ## Unverified or weak
 - Robot settings (ZIP learning rates, maker spread 2 to 6%, cap 2 units, dump at 100 s) are design choices, not fitted to data.
@@ -131,7 +132,7 @@ Read this first in a new session instead of the old history. Last updated 2026-1
 2. Kalshi: mid and option value scored by minute (done 2026-12-08, `kalshi_minute_eval.py`). Lab model and Kalshi-trained model on recorded books: first look done 2026-12-09 (179 markets, `kalshi_models_eval.py`). More recorded days would be needed to see cent-sized effects.
 3. Done 2026-12-08: calibration slope by minute (see "Kalshi minute-by-minute scoring").
 4. Done 2026-12-08: cost of the constant shift (`kalshi_shift_cost.py`).
-5. Simulator: show the `lab` (nothing broken) row in the report, more seeds, masks as scenarios (with whoever owns masks).
+5. Simulator: show the `lab` (nothing broken) row in the report, more seeds, masks as scenarios (done 2026-12-10, 20 seeds).
 6. Done 2026-12-10: 10th/90th percentile price intervals (see "Price intervals").
 7. Document: lead with calibration, not the Brier drop; drop crypto from the Kalshi story.
 - Caveat to raise with him: Lin et al. waiting book cannot be rebuilt exactly (CANCELLED orders have no cancel time, see `live_features.py`).

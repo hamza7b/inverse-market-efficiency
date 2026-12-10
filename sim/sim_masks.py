@@ -70,7 +70,8 @@ def run_one(orders, snaps, kind, v, seed, models):
     err["AE_naive1"] = ape(np.ones(len(snaps)), ae_t)
     nd = snaps["n_unique_deals_round"].to_numpy()
     rows = []
-    for phase, sel in (("before_first_trade", nd == 0), ("after_first_trade", nd >= 1)):
+    for phase, sel in (("before_first_trade", nd == 0), ("after_first_trade", nd >= 1),
+                       ("all", np.ones(len(nd), bool))):   # "all" = same rows as the scenario table:
         r = dict(mask=kind, level=v, seed=seed, phase=phase, visible_order_share=len(mo) / len(orders),
                  n_snapshots=int(sel.sum()), share_empty_book=float(empty[sel].mean()),
                  share_with_visible_mid=float(np.isfinite(mid[sel]).mean()))
@@ -118,6 +119,22 @@ def summarize(df):
     s["CE_gbt_paper<visible_mid"] = g.apply(lambda d: f"{int((d.CE_gbt_paper_mid_rows < d.CE_visible_mid).sum())}/{len(d)}")
     s = s.reset_index().sort_values(["phase", "mask", "level"], ascending=[False, True, False])
     s.to_csv(OUT / "masks_summary.csv", index=False)
+
+    # rows to sit next to the scenario table: all snapshots, lab = nothing hidden
+    tab = []
+    for label, m, v in (("lab (nothing hidden)", "none", 1.0), ("40% of traders visible", "hide_traders", 0.4),
+                        ("40% of orders visible", "delete_orders", 0.4)):
+        d = df[(df["mask"] == m) & (df.level == v) & (df.phase == "all")]
+        r = {"scenario": label, "n_seeds": len(d)}
+        for c in ("AE_gbt_live", "AE_naive1", "CE_gbt_paper", "CE_visible_mid", "CE_last", "CE_gbt_paper_mid_rows",
+                  "share_with_visible_mid"):
+            r[c] = round(d[c].mean(), 3)
+        r["AE_gbt_live<AE_naive1"] = f"{int((d.AE_gbt_live < d.AE_naive1).sum())}/{len(d)}"
+        r["CE_gbt_paper<CE_last"] = f"{int((d.CE_gbt_paper < d.CE_last).sum())}/{len(d)}"
+        r["CE_gbt_paper<CE_visible_mid (same rows)"] = f"{int((d.CE_gbt_paper_mid_rows < d.CE_visible_mid).sum())}/{len(d)}"
+        tab.append(r)
+    pd.DataFrame(tab).to_csv(OUT / "masks_scenarios.csv", index=False)
+    print(pd.DataFrame(tab).to_string(index=False))
     with pd.option_context("display.width", 250, "display.max_columns", 30):
         print(s[["phase", "mask", "level", "visible_order_share", "CE_gbt_paper", "CE_gbt_live", "CE_visible_mid",
                  "CE_gbt_paper_mid_rows", "CE_gbt_live_mid_rows", "CE_last", "AE_gbt_live", "AE_naive1",
