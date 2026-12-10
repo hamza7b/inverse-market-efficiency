@@ -131,12 +131,6 @@ Lab models applied to one day of Telonex book data (20 January 2026). There is n
 - Its gap to the mid says little about where the mid goes next (correlation at most 0.15 over 10 minutes, 0.07 over 60).
 - The efficiency models give values with no way to check them (GBT medians about 0.75 to 0.91).
 
-## Open
-
-- Record more Kalshi days to test for cent-sized effects.
-- Add the masks as simulator scenarios, with more seeds.
-- Common-value dial in the simulator, and electricity (OMIE): teammates' work, not in this branch.
-
 ## Folders
 
 | folder | what is in it |
