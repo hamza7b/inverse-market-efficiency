@@ -1,0 +1,8 @@
+._*
+.DS_Store
+__pycache__/
+catboost_info/
+live_features_cache/
+model_cache/*.pkl
+inverse_experimental_markets-main/
+*.log

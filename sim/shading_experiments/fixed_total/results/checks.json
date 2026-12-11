@@ -1,0 +1,59 @@
+{
+  "source_train_rows": 21966,
+  "source_max_reconstruction_error": 8.731149137020111e-11,
+  "source_models": [
+    "canonical",
+    "combined_plus_blocks"
+  ],
+  "training_labels": "Ikica only",
+  "fixed_total_shading": 0.4,
+  "buyer_shades": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35
+  ],
+  "seller_shades": [
+    0.35000000000000003,
+    0.30000000000000004,
+    0.25,
+    0.2,
+    0.15000000000000002,
+    0.10000000000000003,
+    0.050000000000000044
+  ],
+  "paired_market_draws": 48,
+  "offers_per_draw": 45,
+  "snapshot_count": 28714,
+  "pricing": "buyer v*(1-sB*m), seller c*(1+sS*m), m fixed per event across scenarios",
+  "sampling": "at every planned quote opportunity after both sides first revealed, even when trader inactive",
+  "resting": "exact simulator Round.book, not possible to reconstruct exactly from field data",
+  "waiting": "latest quote per id not yet known executed, no cancellation timestamps; differs from exact active book",
+  "executed": "most recently executed submitted limit price per id, available after match_time",
+  "model_fit": "100-tree canonical and combined blocks train Ikica only, fixed capacity, no simulator fitting",
+  "market_metric": "median snapshot absolute percentage error within market, then median across equally weighted markets",
+  "endpoint_paired_effects": [
+    {
+      "feedback": false,
+      "markets": 48,
+      "mean_paired_bias_delta": 30.880208333333332,
+      "median_paired_bias_delta": 31.5,
+      "share_positive": 1.0,
+      "bootstrap_mean_ci_low": 29.781119791666665,
+      "bootstrap_mean_ci_high": 31.8125
+    },
+    {
+      "feedback": true,
+      "markets": 48,
+      "mean_paired_bias_delta": 31.036458333333332,
+      "median_paired_bias_delta": 31.5,
+      "share_positive": 1.0,
+      "bootstrap_mean_ci_low": 29.854166666666668,
+      "bootstrap_mean_ci_high": 32.10950520833333
+    }
+  ],
+  "elapsed_sec": 21.09
+}
