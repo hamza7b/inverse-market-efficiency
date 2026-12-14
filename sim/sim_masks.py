@@ -1,4 +1,4 @@
-"""Missing information as simulator scenarios (the masks run as further scenarios).
+"""Missing information as simulator scenarios.
 
 Base market: the simulated `lab` scenario (nothing broken). Then hide part of the order book:
   * hide_traders  : each trader (per round) is invisible with prob 1 - v: all of their orders vanish.
