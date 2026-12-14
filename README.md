@@ -1,6 +1,6 @@
 # Does a Lab-Trained Market-Efficiency Model Transfer?
 
-Code and data of the CS-433 Machine Learning project (EPFL, Fall 2026, ML4Science) by Alfin Hou, Chema Laadhar and Hamza Bichiou, hosted by Prof. Heinrich Nax.
+Code and data of the CS-433 Machine Learning project (EPFL, Fall 2026, ML4Science).
 
 Asikis and Nax ([arXiv:2604.18130](https://arxiv.org/abs/2604.18130)) train models on order-book snapshots of laboratory double auctions (Ikica et al., 2023) to estimate the competitive equilibrium price and allocative efficiency. We ask what the lab-trained price model learns and whether it transfers: to a second laboratory dataset (Lin et al., 2020), to a simulated double auction where the true values are known, to the Spanish intraday electricity market (OMIE) and to Kalshi prediction markets.
 
@@ -30,18 +30,18 @@ To browse the results without running anything, open [`report_tables.ipynb`](rep
 
 ## Repository layout
 
-| folder | report | owner | contents |
-|---|---|---|---|
-| `sim/` | Section III | Hamza | simulated double auction with a known answer key; scenarios, seeds, hidden-book experiment |
-| `lab/` | Sections II-B, II-C, VI-B, App. C | Hamza | waiting vs executed orders, Lin et al. transfer, deal cutoffs, price intervals |
-| `kalshi/` | Section V, App. A | Hamza | recorder, minute-by-minute scoring, option value, models on recorded books, robustness, costs |
-| `electricity/` | Sections II-B to II-E, App. B | Chema | OMIE intraday electricity *(to be added)* |
-| `shading/` | Sections II-B, II-E, III-D, App. D | Chema | controlled shading experiments and learning on simulated markets *(to be added)* |
-| `enriched/` | Sections II-A, VI-A, VI-C | Alfin | enriched features, GRU, baseline reproduction *(to be added)* |
-| `polymarket/` | not in the report | Hamza | first exploration of Polymarket books; see `polymarket/README.md` for why it was dropped |
-| `docs/` | | | `NOTES.md`: decisions, things tried and dropped, known limitations |
+| folder | report | contents |
+|---|---|---|
+| `sim/` | Section III | simulated double auction with a known answer key; scenarios, seeds, hidden-book experiment |
+| `lab/` | Sections II-B, II-C, VI-B, App. C | waiting vs executed orders, Lin et al. transfer, deal cutoffs, price intervals |
+| `kalshi/` | Section V, App. A | recorder, minute-by-minute scoring, option value, models on recorded books, robustness, costs |
+| `electricity/` | Sections II-B to II-E, App. B | OMIE intraday electricity *(to be added)* |
+| `shading/` | Sections II-B, II-E, III-D, App. D | controlled shading experiments and learning on simulated markets *(to be added)* |
+| `enriched/` | Sections II-A, VI-A, VI-C | enriched features, GRU, baseline reproduction *(to be added)* |
+| `polymarket/` | not in the report | first exploration of Polymarket books; see `polymarket/README.md` for why it was dropped |
+| `docs/` | | `NOTES.md`: decisions, things tried and dropped, known limitations |
 
-## Report tables (Hamza's parts)
+## Report tables
 
 | report | step in `reproduce.py` | result file |
 |---|---|---|
