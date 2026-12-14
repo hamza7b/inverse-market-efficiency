@@ -1,0 +1,8 @@
+data,book,snapshots,median_gap,unit,median_gap_pct,share_positive_pct,lo,hi
+lab (Ikica),paper,21466,5.0,price units,4.4848997201492535,71.5224075281841,,
+lab (Ikica),waiting only,20290,4.25,price units,3.8135593220338984,64.0019714144899,,
+Lin et al.,paper,377355,-8.0,price units,-7.366071428571429,31.786779027706007,,
+Lin et al.,waiting only,349375,-6.5,price units,-5.913978494623656,34.73831842576028,,
+"Kalshi (mean, not median)","waiting, best 10 levels",2414,1.004577464788732,cents,,,-4.362321650767317,6.653523091002923
+"Kalshi (mean, not median)","waiting, all levels",2414,0.012852112676055056,cents,,,-6.956866155254122,6.789511787222359
+"Kalshi (mean, not median)",best bid and ask,2414,1.0189933719966862,cents,,,-4.740115970945982,6.802581612491831

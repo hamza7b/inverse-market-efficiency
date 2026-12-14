@@ -1,0 +1,19 @@
+k,side,model,snapshots,median_ape_pct
+1,fewer than k,paper features,2625,9.621701010116142
+1,k or more,paper features,19341,4.924390443513033
+2,fewer than k,paper features,5724,8.408246391387245
+2,k or more,paper features,16242,4.6536633409040356
+3,fewer than k,paper features,9169,7.052087180179344
+3,k or more,paper features,12797,4.489723469958323
+1,fewer than k,trade prices only (CEMH),2625,100.0
+1,k or more,trade prices only (CEMH),16354,5.773260986864238
+2,fewer than k,trade prices only (CEMH),5724,30.762891988069747
+2,k or more,trade prices only (CEMH),13255,5.4692911612047475
+3,fewer than k,trade prices only (CEMH),9169,11.30861821739477
+3,k or more,trade prices only (CEMH),9810,5.163053923256358
+1,fewer than k,waiting only,2625,11.518017911033548
+1,k or more,waiting only,19341,5.703105967745062
+2,fewer than k,waiting only,5724,9.045391825195892
+2,k or more,waiting only,16242,5.383288152994174
+3,fewer than k,waiting only,9169,7.996649911792872
+3,k or more,waiting only,12797,5.079373423631049
