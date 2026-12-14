@@ -35,7 +35,7 @@ To browse the results without running anything, open [`report_tables.ipynb`](rep
 | `sim/` | Section III | Hamza | simulated double auction with a known answer key; scenarios, seeds, hidden-book experiment |
 | `lab/` | Sections II-B, II-C, VI-B, App. C | Hamza | waiting vs executed orders, Lin et al. transfer, deal cutoffs, price intervals |
 | `kalshi/` | Section V, App. A | Hamza | recorder, minute-by-minute scoring, option value, models on recorded books, robustness, costs |
-| `electricity/` | Sections II-B to II-E, App. B | Chema | OMIE intraday electricity *(to be added, see CONTRIBUTING.md)* |
+| `electricity/` | Sections II-B to II-E, App. B | Chema | OMIE intraday electricity *(to be added)* |
 | `shading/` | Sections II-B, II-E, III-D, App. D | Chema | controlled shading experiments and learning on simulated markets *(to be added)* |
 | `enriched/` | Sections II-A, VI-A, VI-C | Alfin | enriched features, GRU, baseline reproduction *(to be added)* |
 | `polymarket/` | not in the report | Hamza | first exploration of Polymarket books; see `polymarket/README.md` for why it was dropped |

@@ -17,8 +17,15 @@ A step is skipped, with the reason, when an input is missing (for example the re
 books, see the README) or when it is slow or needs the network and the flag was not given.
 Logs of each step go to logs/<part>__<step>.log.
 
-Adding a part: create `<folder>/reproduce_steps.py` with a list STEPS of dicts (see
-CONTRIBUTING.md); optional: PATHS (folders to put on PYTHONPATH) and setup(root).
+Adding a part: create `<folder>/reproduce_steps.py` with a list STEPS, one dict per script, in run order:
+    STEPS = [dict(name="evaluate",                      # unique within the folder
+                  report="Table III",                   # what it produces in the report
+                  script="electricity/evaluate.py", args=[],
+                  needs=["electricity/data/orders.zip"], # inputs; the step is skipped if one is missing
+                  makes=["electricity/results/scores.csv"],  # outputs, compared with the committed files
+                  slow=False, network=False)]           # slow: > 10 minutes; network: downloads data
+Optional in the same file: PATHS (folders to put on PYTHONPATH) and setup(root). Scripts run with the
+repository root as working directory; sim/, lab/, kalshi/ and the paper's code are importable.
 """
 import argparse
 import importlib.util
