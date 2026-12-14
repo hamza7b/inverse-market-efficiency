@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parent
 PAPER = ROOT / "inverse_experimental_markets-main"
 PART_ORDER = ["sim", "lab", "kalshi", "electricity", "enriched", "polymarket"]   # others follow alphabetically
 FINAL_STEPS = [dict(
-    name="notebook", report="all of Hamza's tables, with charts",
+    name="notebook", report="simulator, laboratory and Kalshi tables",
     script="-m", args=["jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace", "report_tables.ipynb"],
     needs=["report_tables.ipynb"], needs_modules=["nbconvert", "matplotlib"], makes=["report_tables.ipynb"],
     note="executed notebook; outputs differ from the committed file only in run metadata")]

@@ -15,7 +15,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-URL = ""        # TODO (Hamza): link to kalshi_recordings_2026-12.zip once uploaded (e.g. Zenodo)
+URL = ""        # TODO: link to kalshi_recordings_2026-12.zip once uploaded (e.g. Zenodo)
 SHA256 = "9eafab6223013fb766f323a1da8de23c9684c9f08996ba6ff13e22aef26c63af"
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "kalshi_recordings_2026-12.zip"

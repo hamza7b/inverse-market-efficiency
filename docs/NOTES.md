@@ -1,10 +1,10 @@
-# Notes: decisions, things tried and dropped, known limitations (Hamza's parts)
+# Notes: decisions, things tried and dropped, known limitations (simulator, laboratory and Kalshi parts)
 
 Working notes kept for the record. The report is the reference for results.
 
 ## Decisions
 
-- **Prediction markets first, then two field cases.** The project started by applying the lab models to Polymarket and Kalshi. Real prediction markets do not reveal traders' values, so neither the equilibrium price nor efficiency can be checked there. After feedback from Prof. Nax the report focuses on two field cases where something can be scored: Kalshi (the outcome is revealed) and OMIE electricity (a later transaction price as reference). Calibration on other crypto markets was stopped.
+- **Prediction markets first, then two field cases.** The project started by applying the lab models to Polymarket and Kalshi. Real prediction markets do not reveal traders' values, so neither the equilibrium price nor efficiency can be checked there. After feedback from the supervisor the report focuses on two field cases where something can be scored: Kalshi (the outcome is revealed) and OMIE electricity (a later transaction price as reference). Calibration on other crypto markets was stopped.
 - **On Kalshi only the price is predicted.** A contract paying 0 or 1 is worth the same to everyone and can be resold, unlike the laboratory goods, so the efficiency target has no clear meaning there. Prices are scored against the outcome, minute by minute, and the calibration of the midpoint is reported separately from the fall of the Brier score (which only reflects uncertainty resolving).
 - **A simulator as test bench.** Because field data have no answer key, `sim/` builds markets with known values and breaks one laboratory rule at a time.
 

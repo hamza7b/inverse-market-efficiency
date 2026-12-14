@@ -1,4 +1,4 @@
-# Enriched features, GRU and baseline reproduction, owner: Alfin
+# Enriched features, GRU and baseline reproduction
 
-To be moved here from branch `Alfin-Enriched` (notebooks, `scripts/`, `figures/`).
+To be added.
 Report: Sections II-A (Figure 1), VI-A, VI-C.
