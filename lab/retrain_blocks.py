@@ -1,4 +1,4 @@
-"""Prof. Nax's ask #1: waiting and executed orders as separate feature blocks.
+"""Waiting and executed orders as separate feature blocks.
 
 Feature blocks (22 numbers each: 11 quantiles of buyer quotes, 11 of seller quotes):
   running   the paper's features: every trader's latest quote, kept after they trade

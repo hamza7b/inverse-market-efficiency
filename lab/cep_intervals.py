@@ -1,4 +1,4 @@
-"""Prof. Nax: fit the 10th and 90th percentile of the equilibrium price (CEP) and
+"""Fit the 10th and 90th percentile of the equilibrium price (CEP) and
 check on held-out treatments how often the interval contains the truth (nominal 80%).
 
 Same rows, features, row normalization and CatBoost quantile loss as the paper's

@@ -1,4 +1,4 @@
-"""Minute-by-minute scoring of KXBTC15M prices against the outcome (Prof. Nax's asks).
+"""Minute-by-minute scoring of KXBTC15M prices against the outcome (the supervisor's requests).
 
   1. Calibration by minute: Brier = reliability - resolution + uncertainty (Murphy), and the
      calibration slope (logit of outcome on logit of price), bootstrap CIs by market.

@@ -1,5 +1,5 @@
 """(1) Lab price error before / after k deals, k = 1, 2, 3 (saved held-out predictions).
-(2) Reference price minus median midpoint (lab, Lin, Kalshi), for Prof. Nax's table.
+(2) Reference price minus median midpoint (lab, Lin, Kalshi), for the cross-market table of the report.
 Median midpoint = (median buyer quote + median seller quote) / 2, two-sided snapshots only.
 Output: lab/results/cutoffs_deals.csv, reference_gaps.csv
 """
