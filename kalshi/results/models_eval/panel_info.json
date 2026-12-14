@@ -1,0 +1,21 @@
+{
+  "markets": 179,
+  "rows": 2506,
+  "dropped": {
+    "KXBTC15M-26NOV280945-45": "no result",
+    "KXBTC15M-26NOV281000-00": "no result",
+    "KXBTC15M-26NOV281015-15": "no result",
+    "KXBTC15M-26NOV281030-30": "no result",
+    "KXBTC15M-26NOV281045-45": "no result",
+    "KXBTC15M-26NOV281100-00": "no result",
+    "KXBTC15M-26NOV281115-15": "no result",
+    "KXBTC15M-26NOV281130-30": "no result",
+    "KXBTC15M-26NOV281145-45": "no result",
+    "KXBTC15M-26DEC071045-45": "listed partial",
+    "KXBTC15M-26DEC071315-15": "listed partial",
+    "KXBTC15M-26DEC090730-30": "listed partial",
+    "KXBTC15M-26DEC090815-15": "listed partial"
+  },
+  "coinbase_last_minute_agrees_with_result": 1.0,
+  "proxy_markets": 170
+}

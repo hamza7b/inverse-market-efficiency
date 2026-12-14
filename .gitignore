@@ -11,9 +11,6 @@ kalshi_trades/
 kalshi_features/
 polymarket_features/
 kalshi/calib/raw/
-kalshi/calib/markets.json
-kalshi/calib/strikes.json
-kalshi/calib/coinbase_btcusd_1m.csv
 kalshi/calib/panel.csv
 lab/results/blocks_cache/
 *.parquet
@@ -22,3 +19,11 @@ lab/results/blocks_cache/
 *.jsonl.gz
 *.pid
 .env
+.ipynb_checkpoints/
+anaconda_projects/
+logs/
+kalshi_recordings*.zip
+# small derived inputs that are committed on purpose
+!kalshi/results/models_eval/panel_features.parquet
+!lab/results/cv_pred_running.ft
+!lab/results/cv_pred_live.ft

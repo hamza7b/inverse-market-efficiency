@@ -1,45 +1,73 @@
-# Lab-trained market-efficiency models in other markets: Hamza's part
+# Does a Lab-Trained Market-Efficiency Model Transfer?
 
-Code and results behind Hamza's parts of the team report *Does a Lab-Trained Market-Efficiency Model Transfer?* (CS-433, December 2026): the simulated double auction, the laboratory checks and the Kalshi application. The models are those of Asikis and Nax (arXiv:2604.18130), trained on the laboratory data of Ikica et al. (2023). The electricity (OMIE) part is on branch `Chema-electricity`, the enriched features and the GRU on `Alfin-Enriched`.
+Code and data of the CS-433 Machine Learning project (EPFL, Fall 2026, ML4Science) by Alfin Hou, Chema Laadhar and Hamza Bichiou, hosted by Prof. Heinrich Nax.
 
-**Start with [`report_tables.ipynb`](report_tables.ipynb)**: it shows every table and figure below from the saved results, and reruns the scripts if you set `RERUN = True`.
+Asikis and Nax ([arXiv:2604.18130](https://arxiv.org/abs/2604.18130)) train models on order-book snapshots of laboratory double auctions (Ikica et al., 2023) to estimate the competitive equilibrium price and allocative efficiency. We ask what the lab-trained price model learns and whether it transfers: to a second laboratory dataset (Lin et al., 2020), to a simulated double auction where the true values are known, to the Spanish intraday electricity market (OMIE) and to Kalshi prediction markets.
 
-## Layout
+## Reproducing the results
 
-| folder | contents |
-|---|---|
-| `sim/` | simulated double auction with a known answer key; `sim/results/` |
-| `lab/` | waiting vs executed orders, Lin et al. transfer, deal cutoffs, price intervals; `lab/results/` |
-| `kalshi/` | recording, scoring by minute, models on recorded books, robustness, costs; `kalshi/results/`, `kalshi/calib/` |
-| `polymarket/` | first look at Polymarket books (not in the report); `polymarket/results/` |
-| `docs/` | working notes up to 10 December (superseded by the report) |
-| `model_cache/` | model files, built by `sim/train_models.py` (not committed) |
+```bash
+python reproduce.py                 # lists every step, the report table it produces, and whether it can run
+python reproduce.py --run           # runs every step whose inputs are present (fast steps only)
+python reproduce.py --run --slow    # also model fitting and simulations (hours)
+```
 
-## Report tables
+Each step writes into the `results/` folder of its part, and `reproduce.py` reports whether the new output is identical to the committed one. Logs are written to `logs/`. Every part lists its steps in `<folder>/reproduce_steps.py`.
 
-| report | script | result file |
+To browse the results without running anything, open [`report_tables.ipynb`](report_tables.ipynb) (simulator, laboratory and Kalshi parts): it reads the committed result files and explains every table.
+
+## Setup
+
+1. Python 3.10 and the packages in `requirements.txt` (`pip install -r requirements.txt`). Jupyter is needed only for the notebook.
+2. The code and data of the paper, at the commit we used, in `inverse_experimental_markets-main/`:
+   ```bash
+   git clone https://github.com/asikist/inverse_experimental_markets.git inverse_experimental_markets-main
+   git -C inverse_experimental_markets-main checkout e0eb05779abf52efcbfe95bf85b5c1bd32efcf69
+   ```
+   It provides the laboratory data of Ikica et al. (`data/Data.csv`, `data/preprocessed/*.ft`; follow its README to build them) and the data of Lin et al. (`new_data/Experimental-double-auctions-main/Data/`).
+3. The lab models: `python reproduce.py --run --only train_models` writes `model_cache/` (two files of 93 MB, not committed).
+4. Optional, for the Kalshi steps that rebuild the per-minute panel from the raw books: `python kalshi/download_recordings.py`.
+
+## Repository layout
+
+| folder | report | owner | contents |
+|---|---|---|---|
+| `sim/` | Section III | Hamza | simulated double auction with a known answer key; scenarios, seeds, hidden-book experiment |
+| `lab/` | Sections II-B, II-C, VI-B, App. C | Hamza | waiting vs executed orders, Lin et al. transfer, deal cutoffs, price intervals |
+| `kalshi/` | Section V, App. A | Hamza | recorder, minute-by-minute scoring, option value, models on recorded books, robustness, costs |
+| `electricity/` | Sections II-B to II-E, App. B | Chema | OMIE intraday electricity *(to be added, see CONTRIBUTING.md)* |
+| `shading/` | Sections II-B, II-E, III-D, App. D | Chema | controlled shading experiments and learning on simulated markets *(to be added)* |
+| `enriched/` | Sections II-A, VI-A, VI-C | Alfin | enriched features, GRU, baseline reproduction *(to be added)* |
+| `polymarket/` | not in the report | Hamza | first exploration of Polymarket books; see `polymarket/README.md` for why it was dropped |
+| `docs/` | | | `NOTES.md`: decisions, things tried and dropped, known limitations |
+
+## Report tables (Hamza's parts)
+
+| report | step in `reproduce.py` | result file |
 |---|---|---|
-| Table I (lab, Lin, Kalshi rows) | `lab/lab_cutoffs_gaps.py` | `lab/results/reference_gaps.csv` |
-| II-C, Lin et al. transfer | `lab/retrain_blocks.py` | `lab/results/blocks_table.csv` |
-| II-C, cost of the lab constant | `kalshi/kalshi_robust.py`, `kalshi/kalshi_shift_cost.py` | `kalshi/results/robust/option_and_bias.csv` |
-| II-C, Yes share by day | `kalshi/kalshi_day_resample.py` | `kalshi/results/robust/yes_share_by_day.csv` |
-| Table VII (scenarios) | `sim/sim_market.py` (`SCENARIOS`) | |
-| Tables VIII, IX | `sim/sim_seeds.py 20` | `sim/results/seeds_summary.csv` |
-| Table X, Figure 3 | `sim/sim_masks.py 20` | `sim/results/masks_summary.csv`, `fig_masks.png` |
-| Table XIII, V-F calibration | `kalshi/kalshi_minute_eval.py analyze` | `kalshi/results/minute_eval/` |
-| Tables XIV, XV | `kalshi/kalshi_models_eval.py all` | `kalshi/results/models_eval/scores_*.csv` |
-| Table XVI | `kalshi/kalshi_costs.py` | `kalshi/results/models_eval/costs_*.csv` |
-| Table XVII | `kalshi/kalshi_depth.py`, `kalshi/kalshi_robust.py`, `kalshi/kalshi_day_resample.py` | `kalshi/results/depth/`, `kalshi/results/robust/` |
-| Table XX | `lab/lab_cutoffs_gaps.py` | `lab/results/cutoffs_deals.csv` |
-| VI-B, price intervals | `lab/cep_intervals.py` | `lab/results/intervals/summary.csv` |
+| Table I (lab, Lin, Kalshi rows), Table XX | `lab/lab_cutoffs_gaps` | `lab/results/reference_gaps.csv`, `cutoffs_deals.csv` |
+| II-C, Lin et al. transfer | `lab/retrain_blocks` | `lab/results/blocks_table.csv` |
+| II-C, cost of the lab constant | `kalshi/robust`, `kalshi/shift_cost` | `kalshi/results/robust/option_and_bias.csv` |
+| Tables VIII, IX | `sim/sim_seeds` | `sim/results/seeds_summary.csv` |
+| Table X, Figure 3 | `sim/sim_masks` | `sim/results/masks_summary.csv`, `fig_masks.png` |
+| Table XIII, Section V-F | `kalshi/minute_eval` | `kalshi/results/minute_eval/` |
+| Tables XIV, XV | `kalshi/models_fit`, `kalshi/models_score` | `kalshi/results/models_eval/` |
+| Table XVI | `kalshi/costs` | `kalshi/results/models_eval/costs_*.csv` |
+| Table XVII | `kalshi/depth`, `kalshi/robust`, `kalshi/day_resample` | `kalshi/results/depth/`, `kalshi/results/robust/` |
+| Section VI-B | `lab/cep_intervals` | `lab/results/intervals/` |
 
-The fee coefficient in `kalshi/kalshi_costs.py` (0.07) comes from secondary sources and still has to be checked against Kalshi's official fee schedule.
+## Data
 
-## Running
+| data | where | size |
+|---|---|---|
+| Ikica et al. (2023), Lin et al. (2020) | paper repository (Setup, step 2) | about 300 MB |
+| Kalshi, 1,328 settled markets: market list, strikes, Coinbase candles, Kalshi one-minute candles | committed in `kalshi/calib/` (`raw.zip` is unpacked by `reproduce.py`) | 3 MB |
+| Kalshi, 179 recorded markets: per-minute panel | committed in `kalshi/results/models_eval/` | 2 MB |
+| Kalshi, raw recorded books and trades (7-9 Dec, 28 Nov 2026) | external download, `kalshi/download_recordings.py` | 470 MB |
+| OMIE, December 2023 | official OMIE archive, see `electricity/` | |
 
-1. Clone the paper's repository here as `inverse_experimental_markets-main/` (with its `data/`).
-2. `pip install -r requirements.txt` (Python 3.10 was used).
-3. `./run.sh sim/train_models.py` once, to build `model_cache/`.
-4. `./run.sh <folder>/<script>.py` from the repository root; `PY=/path/to/python ./run.sh ...` picks an interpreter.
+The Kalshi data were collected from Kalshi's public API (no account needed) and the spot prices from Coinbase's public API. The Kalshi recordings cannot be downloaded again from Kalshi, which is why they are hosted separately.
 
-Not in the repository: recorded Kalshi books and trades (`kalshi_books/`, `kalshi_trades/`, from `kalshi/kalshi_recorder.py` and `kalshi/kalshi_trades.py`; they exist only for the days they were recorded), the cached Kalshi history in `kalshi/calib/` (from `kalshi/kalshi_minute_eval.py fetch`), feature caches and model files. Without them, the notebook still shows all saved results.
+## External code and libraries
+
+The models, preprocessing and equilibrium computation are those of Asikis and Nax, used unchanged from their repository (MIT licence, see its `LICENSE.txt`). Libraries: NumPy, pandas, scikit-learn, CatBoost, statsmodels, SciPy, Matplotlib and PyArrow (see `requirements.txt`).
