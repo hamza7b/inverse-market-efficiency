@@ -1,12 +1,18 @@
 """Sweep the common-value weight dial w in [0, 1) for v_i(w) = V + (1 - w) * u_i^lab.
 
 Run from ML_sim/:
-  python sim_common_value_dial.py [n_seeds, default 1]
+  python sim_common_value_dial.py [n_seeds, default 1] [n_workers, default min(6, cpu_count)]
 """
+import concurrent.futures
 import json
+import os
 import pickle
 import sys
+import time
 from pathlib import Path
+
+for _thread_var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_thread_var, "1")
 
 import matplotlib
 matplotlib.use("Agg")
@@ -23,6 +29,34 @@ RESULTS_DIR = Path("sim_results")
 JSON_PATH = RESULTS_DIR / "common_value_dial.json"
 CSV_PATH = RESULTS_DIR / "common_value_dial_summary.csv"
 PLOT_PATH = RESULTS_DIR / "common_value_dial.png"
+PAIRED_ADV_COLS = ("cep_adv_over_book_mid_pp", "cep_adv_over_median_mid_pp")
+REQUIRED_RECORD_KEYS = {"cep_naive_median_mid", *PAIRED_ADV_COLS}
+_WORKER_MODELS: dict | None = None
+
+
+def load_models() -> dict:
+    """Load the cached full ('running') and waiting-only ('live') lab model bundles."""
+    models = {}
+    for model_kind, model_path in MODELS.items():
+        with open(model_path, "rb") as file_handle:
+            models[model_kind] = pickle.load(file_handle)
+    return models
+
+
+def _init_worker() -> None:
+    """Initialize per-process cached models with single-threaded BLAS/OpenMP."""
+    global _WORKER_MODELS
+    for thread_var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ.setdefault(thread_var, "1")
+    _WORKER_MODELS = load_models()
+
+
+def _run_task(task: tuple[float, int]) -> dict:
+    """Worker entrypoint for one (common_weight, seed) simulation and scoring run."""
+    common_weight, seed = task
+    if _WORKER_MODELS is None:
+        raise RuntimeError("Worker models were not initialized.")
+    return score_common_weight(common_weight, seed, _WORKER_MODELS)
 
 
 def nanmedian_safe(values: np.ndarray) -> float | None:
@@ -56,10 +90,18 @@ def score_common_weight(common_weight: float, seed: int, models: dict) -> dict:
     best_bid = live_frame[BUY_COLS[-1]].to_numpy(dtype=float)
     best_ask = live_frame[SELL_COLS[0]].to_numpy(dtype=float)
     book_midpoint = np.where((best_bid > 0) & (best_ask > 0), 0.5 * (best_bid + best_ask), np.nan)
+    median_bid = live_frame[BUY_COLS[5]].to_numpy(dtype=float)
+    median_ask = live_frame[SELL_COLS[5]].to_numpy(dtype=float)
+    median_midpoint = np.where((median_bid > 0) & (median_ask > 0), 0.5 * (median_bid + median_ask), np.nan)
     last_trade_price = np.where(has_deals, live_frame["realized_price"].to_numpy(dtype=float), np.nan)
     cemh_pred = np.where(has_deals, live_preds["cep_cemh"].to_numpy(dtype=float), np.nan)
 
     ae_gbt_live_pred = live_preds["ae_gbt"].to_numpy(dtype=float)
+    cep_gbt_running_ape = ape(running_preds["cep_gbt"].to_numpy(dtype=float), cep_target)
+    cep_book_mid_ape = ape(book_midpoint, cep_target)
+    cep_median_mid_ape = ape(median_midpoint, cep_target)
+    paired_adv_book_mid_pp = 100.0 * (cep_book_mid_ape - cep_gbt_running_ape)
+    paired_adv_median_mid_pp = 100.0 * (cep_median_mid_ape - cep_gbt_running_ape)
 
     return {
         "common_weight": common_weight,
@@ -72,16 +114,35 @@ def score_common_weight(common_weight: float, seed: int, models: dict) -> dict:
         "ae_gbt_running": nanmedian_safe(ape_paper(running_preds["ae_gbt"].to_numpy(dtype=float), ae_target)),
         "ae_naive_1": nanmedian_safe(ape_paper(np.ones(len(ae_target)), ae_target)),
         "ae_mae_gbt_live": nanmedian_safe(np.abs(ae_gbt_live_pred - np.maximum(ae_target, 0.0))),
-        "cep_gbt_running": nanmedian_safe(ape(running_preds["cep_gbt"].to_numpy(dtype=float), cep_target)),
+        "cep_gbt_running": nanmedian_safe(cep_gbt_running_ape),
         "cep_gbt_live": nanmedian_safe(ape(live_preds["cep_gbt"].to_numpy(dtype=float), cep_target)),
         "cep_cemh": nanmedian_safe(ape(cemh_pred, cep_target)),
         "cep_naive_last_trade": nanmedian_safe(ape(last_trade_price, cep_target)),
-        "cep_naive_book_mid": nanmedian_safe(ape(book_midpoint, cep_target)),
+        "cep_naive_book_mid": nanmedian_safe(cep_book_mid_ape),
+        "cep_naive_median_mid": nanmedian_safe(cep_median_mid_ape),
+        "cep_adv_over_book_mid_pp": nanmedian_safe(paired_adv_book_mid_pp),
+        "cep_adv_over_median_mid_pp": nanmedian_safe(paired_adv_median_mid_pp),
     }
 
 
+def seed_bootstrap_median_ci(values: np.ndarray, n_boot: int = 10_000, seed: int = 0) -> tuple[float, float, float]:
+    """Compute the sample median and its 95% seed-bootstrap percentile CI."""
+    arr = np.asarray(values, dtype=float)
+    arr = arr[np.isfinite(arr)]
+    if len(arr) == 0:
+        return np.nan, np.nan, np.nan
+    point = float(np.median(arr))
+    if len(arr) < 2:
+        return round(point, 4), np.nan, np.nan
+    rng = np.random.default_rng(seed)
+    boot_indices = rng.integers(0, len(arr), size=(n_boot, len(arr)))
+    boot_medians = np.median(arr[boot_indices], axis=1)
+    ci_low, ci_high = np.percentile(boot_medians, [2.5, 97.5])
+    return round(point, 4), round(float(ci_low), 4), round(float(ci_high), 4)
+
+
 def build_summary_table(records: list[dict]) -> pd.DataFrame:
-    """Aggregate metrics across seeds (mean, min, max) for each common-value weight."""
+    """Aggregate metrics across seeds (mean, min, max) plus 95% bootstrap CIs for paired advantages."""
     raw_df = pd.DataFrame(records)
     metric_cols = [col for col in raw_df.columns if col not in ("common_weight", "seed")]
     summary_rows = []
@@ -95,6 +156,11 @@ def build_summary_table(records: list[dict]) -> pd.DataFrame:
             row[f"{col}_mean"] = round(float(vals.mean()), 4) if len(vals) else np.nan
             row[f"{col}_min"] = round(float(vals.min()), 4) if len(vals) else np.nan
             row[f"{col}_max"] = round(float(vals.max()), 4) if len(vals) else np.nan
+            if col in PAIRED_ADV_COLS:
+                median_val, ci_low, ci_high = seed_bootstrap_median_ci(vals.to_numpy(dtype=float))
+                row[f"{col}_median"] = median_val
+                row[f"{col}_ci_low"] = ci_low
+                row[f"{col}_ci_high"] = ci_high
         summary_rows.append(row)
     return pd.DataFrame(summary_rows)
 
@@ -119,6 +185,7 @@ ERROR_PANELS = [
             ("cep_gbt_running", "GBT (paper)", "tab:blue", "-"),
             ("cep_gbt_live", "GBT (live)", "tab:orange", "--"),
             ("cep_naive_book_mid", "Book midpoint", "tab:green", "-"),
+            ("cep_naive_median_mid", "Median midpoint", "tab:olive", "-."),
             ("cep_naive_last_trade", "Last trade (1+ deals)", "tab:red", ":"),
         ],
     ),
@@ -176,30 +243,68 @@ def plot_dial_curves(summary_df: pd.DataFrame, output_path: Path) -> plt.Figure:
     return fig
 
 
+def _fmt_pp(value: float | None) -> str:
+    return f"{value:+.2f}pp" if value is not None else "nan"
+
+
+def _fmt_duration(seconds: float) -> str:
+    """Format a wall-clock duration cleanly as seconds or h/m/s."""
+    if seconds < 60:
+        return f"{seconds:.1f}s"
+    total_secs = int(round(seconds))
+    hours, rem = divmod(total_secs, 3600)
+    minutes, secs = divmod(rem, 60)
+    return f"{hours}h {minutes:02d}m {secs:02d}s" if hours else f"{minutes}m {secs:02d}s"
+
+
+def _record_progress(done_count: int, total_count: int, metrics: dict, elapsed_secs: float) -> str:
+    eta_secs = elapsed_secs * (total_count - done_count) / done_count if done_count else 0.0
+    return (
+        f"[{done_count}/{total_count} | elapsed {_fmt_duration(elapsed_secs)}, "
+        f"ETA {_fmt_duration(eta_secs)}] w={metrics['common_weight']:.2f} seed={metrics['seed']}: "
+        f"true_AE={metrics['true_efficiency_median']:.3f} CE_gbt_paper={metrics['cep_gbt_running']:.3f} "
+        f"adv_book={_fmt_pp(metrics['cep_adv_over_book_mid_pp'])} "
+        f"adv_med={_fmt_pp(metrics['cep_adv_over_median_mid_pp'])}"
+    )
+
+
 def main() -> None:
     RESULTS_DIR.mkdir(exist_ok=True)
     n_seeds = int(sys.argv[1]) if len(sys.argv) > 1 else 1
-
-    models = {}
-    for model_kind, model_path in MODELS.items():
-        with open(model_path, "rb") as file_handle:
-            models[model_kind] = pickle.load(file_handle)
+    n_workers = int(sys.argv[2]) if len(sys.argv) > 2 else min(6, os.cpu_count() or 1)
+    run_start = time.perf_counter()
 
     stored_results = json.loads(JSON_PATH.read_text()) if JSON_PATH.exists() else {}
-    for seed in range(n_seeds):
-        for common_weight in COMMON_WEIGHTS:
-            result_key = f"{common_weight:.2f}|{seed}"
-            if result_key in stored_results:
-                continue
-            metrics = score_common_weight(common_weight, seed, models)
-            stored_results[result_key] = metrics
-            JSON_PATH.write_text(json.dumps(stored_results, indent=2))
-            print(
-                f"w={common_weight:.2f} seed={seed}: true_AE={metrics['true_efficiency_median']:.3f} "
-                f"trades={metrics['trades_per_round']:.1f} AE_gbt_live={metrics['ae_gbt_live']:.3f} "
-                f"CE_gbt_paper={metrics['cep_gbt_running']:.3f} CE_bookmid={metrics['cep_naive_book_mid']:.3f}",
-                flush=True,
-            )
+    pending_tasks = [
+        (common_weight, seed)
+        for seed in range(n_seeds)
+        for common_weight in COMMON_WEIGHTS
+        if not (
+            f"{common_weight:.2f}|{seed}" in stored_results
+            and REQUIRED_RECORD_KEYS.issubset(stored_results[f"{common_weight:.2f}|{seed}"])
+        )
+    ]
+
+    if pending_tasks:
+        total_pending = len(pending_tasks)
+        if n_workers <= 1 or total_pending == 1:
+            models = load_models()
+            for done_count, (common_weight, seed) in enumerate(pending_tasks, start=1):
+                metrics = score_common_weight(common_weight, seed, models)
+                stored_results[f"{common_weight:.2f}|{seed}"] = metrics
+                JSON_PATH.write_text(json.dumps(stored_results, indent=2))
+                print(_record_progress(done_count, total_pending, metrics, time.perf_counter() - run_start), flush=True)
+        else:
+            workers = min(n_workers, total_pending)
+            print(f"Running {total_pending} task(s) across {workers} workers...", flush=True)
+            with concurrent.futures.ProcessPoolExecutor(max_workers=workers, initializer=_init_worker) as executor:
+                futures = [executor.submit(_run_task, task) for task in pending_tasks]
+                for done_count, future in enumerate(concurrent.futures.as_completed(futures), start=1):
+                    metrics = future.result()
+                    result_key = f"{metrics['common_weight']:.2f}|{metrics['seed']}"
+                    stored_results[result_key] = metrics
+                    JSON_PATH.write_text(json.dumps(stored_results, indent=2))
+                    print(_record_progress(done_count, total_pending, metrics, time.perf_counter() - run_start), flush=True)
 
     active_records = [
         stored_results[f"{common_weight:.2f}|{seed}"]
@@ -215,10 +320,20 @@ def main() -> None:
         "common_weight", "n_seeds", "true_efficiency_median_mean", "trades_per_round_mean",
         "zero_trade_rounds_pct_mean", "ae_gbt_live_mean", "ae_ob_rlm_live_mean",
         "ae_naive_1_mean", "ae_mae_gbt_live_mean", "cep_gbt_running_mean",
-        "cep_gbt_live_mean", "cep_naive_book_mid_mean", "cep_naive_last_trade_mean",
+        "cep_gbt_live_mean", "cep_naive_book_mid_mean", "cep_naive_median_mid_mean",
+        "cep_naive_last_trade_mean",
     ]
-    with pd.option_context("display.width", 220, "display.max_columns", 20):
+    adv_cols = [
+        "common_weight", "n_seeds", "cep_gbt_running_mean", "cep_naive_book_mid_mean",
+        "cep_naive_median_mid_mean",
+        "cep_adv_over_book_mid_pp_median", "cep_adv_over_book_mid_pp_ci_low", "cep_adv_over_book_mid_pp_ci_high",
+        "cep_adv_over_median_mid_pp_median", "cep_adv_over_median_mid_pp_ci_low", "cep_adv_over_median_mid_pp_ci_high",
+    ]
+    with pd.option_context("display.width", 240, "display.max_columns", 20):
         print("\n" + summary_df[display_cols].to_string(index=False))
+        print("\nPaired GBT (paper) advantage over midpoints (pp) & 95% seed-bootstrap CIs:")
+        print(summary_df[adv_cols].to_string(index=False))
+    print(f"\nCompleted in {_fmt_duration(time.perf_counter() - run_start)}.")
 
 
 if __name__ == "__main__":
