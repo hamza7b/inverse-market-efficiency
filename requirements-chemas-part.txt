@@ -1,0 +1,15 @@
+# Direct dependencies identified in the supplied electricity/sim code and notebook.
+# Merge into the team root requirements.txt; record actual installed versions separately.
+numpy
+pandas
+scipy
+scikit-learn
+catboost
+statsmodels
+patsy
+pyarrow
+lz4
+matplotlib
+OMIEData
+jupyter
+nbconvert

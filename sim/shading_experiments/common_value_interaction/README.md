@@ -1,6 +1,6 @@
 # Follow-up: common-value × shading interaction, using saved Hamza simulator outputs
 
-**8 December 2026**. Reanalysis of completed, previously generated simulations; **no new synthetic markets were generated and no models were retrained**. Original source data and code are included in `nax_common_value_shading_joint_study_20261208.zip` (a separate existing artifact). Run `python analyze_interaction.py` after extracting that archive to produce the `common_value_shading_package/` directory next to this script.
+**8 December 2026**. Reanalysis of completed, previously generated simulations; **no new synthetic markets were generated and no models were retrained**. Original source data and code are included in `common_value_shading_joint_study_20261208.zip` (a separate existing artifact). Run `python analyze_interaction.py` after extracting that archive to produce the `common_value_shading_package/` directory next to this script.
 
 ## Key finding
 

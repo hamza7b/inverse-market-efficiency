@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """OMIE Dec 2023 stage-aware CEP transfer: original versus early specialists.
 
 Real OMIE trading records lack latent equilibrium price ground truth. Output

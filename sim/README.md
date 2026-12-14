@@ -1,3 +1,15 @@
+# Running from the consolidated repository
+
+Use `python sim/<script>.py` from the project root (or an absolute script path from anywhere).
+The paper repository should be a sibling of `sim/` and `electricity/` named
+`inverse_experimental_markets-main/`. The old nested `sim/inverse_experimental_markets-main/`
+location is also supported; set the `PAPER_REPO` environment variable to override either.
+Install `python -m pip install -r sim/requirements.txt`.
+The standalone-package instructions in historical experiment READMEs describe the old layout.
+For feature exports and smoke tests see `FEATURE_EXPORT.md`.
+
+---
+
 # Simulated double auction
 
 This is the simulated market I built for the prediction-market part of the project. It is the test bench we can use for the other parts too.

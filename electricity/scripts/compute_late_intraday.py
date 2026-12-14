@@ -5,7 +5,7 @@ import zipfile
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-TRADES_ZIP = ROOT / "trades_202312.zip"
+TRADES_ZIP = ROOT / "data" / "trades_202312.zip"
 AUDIT_CSV = ROOT / "results" / "market_audit.csv"
 DAY_AHEAD_CSV = ROOT / "results" / "omie_day_ahead_matched.csv"
 OUT_CSV = ROOT / "results" / "omie_late_intraday_matched.csv"

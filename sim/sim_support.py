@@ -7,11 +7,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from sim_paths import PAPER_REPO, SIM_DIR, add_paper_imports
+
+add_paper_imports()
 import lin_eval as le
 from data_helpers.preprocessors.scalers import denormalize_feats, normalize_feats
 
-PREP = Path("inverse_experimental_markets-main/data/preprocessed")
-CACHE = Path("live_features_cache")
+PREP = PAPER_REPO / "data" / "preprocessed"
+CACHE = SIM_DIR / "live_features_cache"
 KEYS = ["treatment", "game", "round"]
 
 QUANTS = np.linspace(0, 1, 11).round(1)

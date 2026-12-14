@@ -4,18 +4,18 @@
 Evaluate whether early predictions of competitive-equilibrium price (CEP) from Ikica-trained models provide useful information about subsequent *observable* electricity prices in OMIE continuous intraday trading. The real CEP is unknown: **day-ahead auction prices and late intraday prices are proxies/reference benchmarks, NOT ground-truth CEP.**
 
 ## What's inside
-- `omie_stage_transfer_20261202/run_stage_transfer.py`: reproducible pipeline for 100 Spanish December 2023 hourly delivery contracts. Relies on the original Nax/Asikis repository to refit early lab specialists.
-- `omie_stage_transfer_20261202/feather_readonly.py`: compatibility reader for author's cached Feather data.
-- `omie_stage_transfer_20261202/results/omie_stageaware_all_snapshots.csv`: ready-to-analyze **33,254 rows = 16,627 snapshots x 2 order representations** with contract ID, timestamp, feature vectors, phase, trade count, original and two gated model predictions.
-- `omie_stage_transfer_20261202/results/{market_audit,per_market_summary,stratified_summary,matched_representation_gaps}.csv`: summaries and diagnostics.
-- `omie_stage_transfer_20261202/results/*.cbm`: trained CatBoost checkpoints, including the original full-lab model and two early specialists.
-- `omie_stage_transfer_20261202/README.md`: complete scientific protocol, script usage, sample selection and caveats.
-- `raw_data/orders_202312.zip` and `raw_data/trades_202312.zip`: original OMIE December 2023 continuous-intraday archives. Check OMIE redistribution conditions before uploading to a public repository.
+- `electricity/scripts/run_stage_transfer.py`: reproducible pipeline for 100 Spanish December 2023 hourly delivery contracts. Relies on the original Nax/Asikis repository to refit early lab specialists.
+- `electricity/scripts/feather_readonly.py`: compatibility reader for author's cached Feather data.
+- `electricity/results/omie_stageaware_all_snapshots.csv`: ready-to-analyze **33,254 rows = 16,627 snapshots x 2 order representations** with contract ID, timestamp, feature vectors, phase, trade count, original and two gated model predictions.
+- `electricity/results/{market_audit,per_market_summary,stratified_summary,matched_representation_gaps}.csv`: summaries and diagnostics.
+- `electricity/models/*.cbm`: trained CatBoost checkpoints, including the original full-lab model and two early specialists.
+- `electricity/README.md`: complete scientific protocol, script usage, sample selection and caveats.
+- `electricity/data/orders_202312.zip` and `electricity/data/trades_202312.zip`: original OMIE December 2023 continuous-intraday archives. Check OMIE redistribution conditions before uploading to a public repository.
 
 ## Quick start (no retraining required)
 ```python
 import pandas as pd
-p='omie_stage_transfer_20261202/results/omie_stageaware_all_snapshots.csv'
+p='electricity/results/omie_stageaware_all_snapshots.csv'
 df=pd.read_csv(p,parse_dates=['timestamp'])
 print(df[['contract_id','timestamp','mode','snapshot_type','phase',
           'cep_original_eur_per_mwh','cep_early_clean_gated_eur_per_mwh']].head())
@@ -24,7 +24,7 @@ sub=df.query("mode == 'all_submissions' and snapshot_type == 'regular_5min'").co
 ```
 `contract_id` looks like `10YES-REE------0|20231201 02:00-20231201 03:00` (local Spanish delivery-hour contract identifier). **Verify timezone conventions and daylight-saving conversion** against OMIE documentation before matching auction series. The `timestamp` field represents an order observation time, not the electricity delivery time.
 
-## Your task: real-world electricity validation
+## Electricity validation protocol
 1. Retrieve matching OMIE *day-ahead auction* Spanish hourly clearing prices for the same delivery contracts. Retain source URL, edition, timezone and published timestamp.
 2. Independently compute a *late intraday* reference from the raw transaction archive: e.g., median or VWAP of prices in the final 15/30/60 minutes of the trading window, with a minimum trade-count requirement. Document whether cross-border trades involving Spain are included; do not silently restrict to Spain-to-Spain trades.
 3. Select early prediction timestamps with a **prospectively definable rule** (e.g., the first time both sides have appeared, fixed elapsed time after first submission, or a fixed period before gate closure). The separately sampled `early_order_event` rows were *selected retrospectively* based on first-trade time for diagnostics; don't treat them as a fair production sampling distribution.

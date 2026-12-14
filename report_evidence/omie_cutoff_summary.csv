@@ -1,0 +1,10 @@
+checkpoint,valid_targets,median_beats_lab,best_beats_lab,median_beats_best,min_contracts,max_contracts
+legacy_open_5m,6,6,6,3,100,100
+open_15m,6,3,6,0,100,100
+open_1m,6,4,6,0,92,92
+open_5m,6,6,6,2,100,100
+open_60m,6,5,6,2,100,100
+pretrade_last,6,3,6,0,89,89
+rem_15m,2,1,0,2,100,100
+rem_30m,4,2,0,4,100,100
+rem_60m,6,4,0,6,97,100

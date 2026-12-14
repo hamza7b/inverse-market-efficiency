@@ -22,11 +22,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from Simulation.sim_support import BUY_COLS, SELL_COLS, ape, predict, recompute
-from Simulation.sim_market import SCENARIOS, simulate
+from sim_support import BUY_COLS, SELL_COLS, ape, predict, recompute
+from sim_market import SCENARIOS, simulate
 
-OUT = Path("sim_results")
-MODELS = {"running": "model_cache/ikica_full_models.pkl", "live": "model_cache/ikica_live_models.pkl"}
+from sim_paths import SIM_DIR
+
+OUT = SIM_DIR / "sim_results"
+MODELS = {"running": SIM_DIR / "model_cache/ikica_full_models.pkl", "live": SIM_DIR / "model_cache/ikica_live_models.pkl"}
 K = ["treatment", "game", "round"]
 
 

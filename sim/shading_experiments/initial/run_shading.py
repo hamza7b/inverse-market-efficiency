@@ -9,9 +9,11 @@ import sys, pathlib, os
 import numpy as np, pandas as pd
 from catboost import CatBoostRegressor
 ROOT=pathlib.Path(__file__).resolve().parent
-SIM=ROOT/'ML_sim-main'
-os.chdir(SIM)
-sys.path[:0]=[str(SIM),str(SIM/'inverse_experimental_markets-main'),str(ROOT.parent)]
+SIM=ROOT.parents[1]
+sys.path.insert(0,str(SIM))
+from sim_paths import FEATURE_REF, add_paper_imports
+add_paper_imports()
+sys.path.insert(0,str(FEATURE_REF))
 from feather_readonly import read_feather
 pd.read_feather=read_feather
 _original_query=pd.DataFrame.query

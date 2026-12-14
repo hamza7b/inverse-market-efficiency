@@ -20,10 +20,12 @@ from pathlib import Path
 
 import pandas as pd
 
-from Simulation.sim_eval import MODELS, score
-from Simulation.sim_market import SCENARIOS
+from sim_eval import MODELS, score
+from sim_market import SCENARIOS
 
-OUT = Path("sim_results")
+from sim_paths import SIM_DIR
+
+OUT = SIM_DIR / "sim_results"
 STORE = OUT / "seeds.json"
 SCORES = {"AE_gbt_live": "ae_gbt_live", "AE_rlm_live": "ae_ob_rlm_live", "AE_naive1": "ae_naive_1",
           "CE_gbt_live": "cep_gbt_live", "CE_gbt_paper": "cep_gbt_running", "CE_cemh": "cep_cemh",

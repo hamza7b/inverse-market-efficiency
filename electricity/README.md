@@ -18,7 +18,7 @@ For both specialists, the original baseline is used immediately **after the firs
 
 ## Field data and sampling
 
-- Source: user-uploaded genuine OMIE `orders_202312.zip` and `trades_202312.zip` for December 2023 continuous intraday market, Spain area (`10YES-REE------0`). **Raw ZIPs are deliberately not included** here; check OMIE's licensing and redistribution terms before external publication.
+- Source: user-uploaded genuine OMIE `orders_202312.zip` and `trades_202312.zip` for December 2023 continuous intraday market, Spain area (`10YES-REE------0`). **Raw ZIPs are present in the local archive under `data/`**; check OMIE's licensing and redistribution terms before external publication.
 - Sample: **100** individual hourly-delivery products. The prespecified day/hour grid comprises December 1, 3, …, 31 and delivery starting at 02:00, 06:00, 10:00, 14:00, 18:00, 22:00, plus the four previous pilot contracts (Dec 1 16:00, Dec 4 16:00, Dec 7 16:00, Dec 10 20:00). This spans **18 unique delivery dates**. It is not the entire month of all delivery contracts.
 - Two representations: **all submissions to date** and **latest submission per (participant, trading unit, side)**. Both are *proxies*: public OMIE records do not provide a complete active order lifecycle with order IDs, cancellations, and executions.
 - The original 22 price-quantile features are calculated at each snapshot. Trade prices are **not inputs**; trade count only controls the gate.

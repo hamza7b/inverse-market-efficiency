@@ -7,7 +7,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS_DIR = ROOT / "results"
-TRADES_ZIP = ROOT / "trades_202312.zip"
+TRADES_ZIP = ROOT / "data" / "trades_202312.zip"
 SPAIN_AREA = "10YES-REE------0"
 
 snaps = pd.read_csv(RESULTS_DIR / "omie_stageaware_all_snapshots.csv", parse_dates=["timestamp"])

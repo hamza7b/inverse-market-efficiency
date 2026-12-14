@@ -1,0 +1,64 @@
+{
+  "scope": "fresh source profile IDs and exact valuation multisets, never used in original simulation grid",
+  "smoke": false,
+  "eligible_unique_profiles": 33,
+  "selected_profiles": [
+    "BBLimS::3",
+    "FullMoreB::3",
+    "FullLargeCE::6",
+    "BBMMK::1",
+    "BBMoreB::2",
+    "FullLimS::1",
+    "FullSShift::2",
+    "FullFromStoB::2",
+    "FullFromStoB::4",
+    "BBLargeCE::5",
+    "FullMoreB::2",
+    "FullFromStoB::5",
+    "FullLargeCE::7",
+    "FullLargeCE::12",
+    "BBLimS::2",
+    "BBMoreB::3",
+    "FullFromBtoS::1",
+    "SameMMK::1",
+    "FullMoreS::1",
+    "BBMoreB::5"
+  ],
+  "draws": 2,
+  "first_seed": 913433,
+  "models": {
+    "paper_gbt": "f8cce637d827942b4c96a5548cce853a14ae487afa2544fc312ae490886d5d6f",
+    "narrow_22": "ad5c884336020aba7e61ad6d9cdfe31b26b330bdd939e306d5e1e20a9a0b5a4e",
+    "matched_22": "e5fa1e57ac4b83c23bf3c0bd67958d5fdc7c26856a22b43f07f7c875a10a75c3",
+    "full_22": "2f3f9f9aa6869f2296ddca790a25f11af011659da089d89c2410b86b93d8190b",
+    "full_70": "e6b19c5cc014eb2101053f86d98902798dd5ed175e1edd137d268d01846deb69"
+  },
+  "totals": [
+    0.04,
+    0.1,
+    0.2,
+    0.3,
+    0.4
+  ],
+  "common": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    0.95
+  ],
+  "buyer_shares": [
+    0.125,
+    0.3125,
+    0.5,
+    0.6875,
+    0.875
+  ],
+  "offers": 36,
+  "feedback": true,
+  "metric": "median market MdAPE, absolute CEP denominator floored at 1; positive paired advantage favors challenger",
+  "primary": "full_70 versus median_mid across all eligible scenarios",
+  "secondary": "full_70 versus last_trade on identical post-trade snapshots; full_70 versus full_22; matched_22 versus narrow_22; pre/1/2/3+ trade subsets",
+  "no_fitting": true,
+  "caveat": "Original lab baseline may have been trained on these source profiles. New-model validation is fresh within simulator, not a new real-market dataset."
+}

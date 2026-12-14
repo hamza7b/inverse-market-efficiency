@@ -1,13 +1,32 @@
-# Python
+# Python and virtual environments
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
 .env
+.ipynb_checkpoints/
+catboost_info/
+
+# External repositories
+/inverse_experimental_markets-main/
+/sim/inverse_experimental_markets-main/
 
 # Raw electricity data
-electricity/data/*.zip
-electricity/*.zip
-electricity/raw_data/*.zip
+/electricity/data/*.zip
+/electricity/*.zip
+/electricity/raw_data/*.zip
 
-# Temporary files
-electricity/results/tmp/
+# Temporary electricity outputs
+/electricity/results/tmp/
+/electricity/results/*_repro/
+
+# Simulation caches
+/sim/live_features_cache/
+/sim/model_cache/*.pkl
+
+# Intermediate simulation data
+/sim/robust_data/grid/batches/
+
+# Smoke tests and reproduction outputs
+/sim/robust_data/*_smoke/
+/sim/robust_data/*_repro/
+/report_evidence_repro/

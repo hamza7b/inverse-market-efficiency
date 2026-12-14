@@ -6,10 +6,13 @@ from pathlib import Path
 
 import numpy as np
 
-import lin_eval as le
-from Simulation.sim_support import build, prep
+from sim_paths import SIM_DIR, add_paper_imports
 
-OUT = Path("model_cache")
+add_paper_imports()
+import lin_eval as le
+from sim_support import build, prep
+
+OUT = SIM_DIR / "model_cache"
 OUT.mkdir(exist_ok=True)
 for kind, name in (("running", "ikica_full_models.pkl"), ("live", "ikica_live_models.pkl")):
     path = OUT / name

@@ -65,9 +65,12 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from sim_paths import PAPER_REPO, add_paper_imports
+
+add_paper_imports()
 from data_helpers.comp_equilibrium import dynamic_treatments, get_equilibrium
 
-PREP = "inverse_experimental_markets-main/data/preprocessed"
+PREP = PAPER_REPO / "data" / "preprocessed"
 ORDERS_PER_ROUND = 80
 TIME_SHARE = np.array([0.37, 0.28, 0.22, 0.13])  # share of offers per 30 s block in the lab
 SHOCK_AT = 60

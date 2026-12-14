@@ -1,0 +1,9 @@
+# Merge into root .gitattributes before staging. Preserve historical hashed bytes.
+sim/shading_experiments/common_value_interaction/common_value_shading_package/source_lab_data.csv -text
+sim/shading_experiments/common_value_interaction/common_value_shading_package/run_common_shading.py -text
+sim/sim_market.py -text
+sim/feature_export.py -text
+sim/shading_experiments/common_value_interaction/run_grid.py -text
+sim/shading_experiments/common_value_interaction/common_value_shading_package/prior/previous/original_full_lab_baseline.cbm -text
+sim/shading_experiments/common_value_interaction/common_value_shading_package/prior/results/ikica_flexible100_canonical.cbm -text
+sim/shading_experiments/common_value_interaction/common_value_shading_package/prior/results/ikica_flexible100_combined_plus_blocks.cbm -text

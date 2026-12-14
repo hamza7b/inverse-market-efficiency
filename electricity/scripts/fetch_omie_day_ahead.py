@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Stage 1: Retrieve and match OMIE December 2023 Spanish day-ahead hourly prices.
 
 Uses `OMIEData` (`OMIEMarginalPriceFileImporter`), which downloads OMIE's official

@@ -11,9 +11,12 @@ import argparse, os, sys, pathlib, json, time
 import numpy as np, pandas as pd
 import catboost as cb
 HERE=pathlib.Path(__file__).resolve().parent
-SIM=HERE/'ML_sim-main'; REF=HERE/'feature_ref'; SRC=SIM/'inverse_experimental_markets-main'
-sys.path[:0]=[str(SIM),str(SRC),str(REF),str(HERE)]
-os.chdir(SIM)
+SIM=HERE.parents[1]
+sys.path.insert(0,str(SIM))
+from sim_paths import FEATURE_REF, add_paper_imports
+from feature_export import export_features
+add_paper_imports()
+sys.path.insert(0,str(FEATURE_REF))
 from feather_readonly import read_feather
 pd.read_feather=read_feather
 _orig_query=pd.DataFrame.query
@@ -108,7 +111,7 @@ def run_market(bv,sv,events,noise,buyer_shade,seed,game,feedback):
             '_can':can,'_rich':combined,'_med':med,'_sc':sc})
     return rows
 
-def batch_predict(df,model3,models):
+def batch_predict(df,model3,models,feature_path=None):
     can=np.stack(df.pop('_can').to_numpy());rich=np.stack(df.pop('_rich').to_numpy())
     med=df.pop('_med').to_numpy(float);sc=df.pop('_sc').to_numpy(float)
     X=(can-med[:,None])/sc[:,None]
@@ -120,6 +123,8 @@ def batch_predict(df,model3,models):
         df['ape_'+n]=100*np.abs(df[n]-df.ce)/np.maximum(1,np.abs(df.ce))
     df['cep_minus_revealed_mid']=df.ce-df.revealed_mid
     df['cep_minus_resting_mid']=df.ce-df.resting_mid
+    if feature_path is not None:
+        export_features(df,X,rich,med,sc,feature_path)
     return df
 
 def summarize(df,out):
@@ -176,8 +181,10 @@ def figures(summ,df,out):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--seeds',type=int,default=12);p.add_argument('--games',type=int,default=8)
-    p.add_argument('--offers',type=int,default=45);args=p.parse_args()
-    out=HERE/'results';out.mkdir(exist_ok=True)
+    p.add_argument('--offers',type=int,default=45)
+    p.add_argument('--out',type=pathlib.Path)
+    p.add_argument('--export-features',action='store_true');args=p.parse_args()
+    out=args.out.resolve() if args.out else HERE/'results';out.mkdir(parents=True,exist_ok=True)
     now=time.monotonic()
     print('Training source-lab controls...',flush=True)
     paper,models,checks=model_train(out)
@@ -187,16 +194,19 @@ def main():
     for seed in range(args.seeds):
         rng=np.random.default_rng(12000+seed)
         for game in range(args.games):
-            base=sets[int(rng.integers(len(sets)))];bv,sv=game_values(rng,base,Config())
+            source_index=int(rng.integers(len(sets)));base=sets[source_index];bv,sv=game_values(rng,base,Config())
             events=list(zip(offer_times(rng,args.offers),rng.integers(len(bv)+len(sv),size=args.offers)))
             noise=rng.uniform(.8,1.2,size=args.offers)
             for shade in SHADES:
                 for feedback in [False,True]:
-                    rows.extend(run_market(bv,sv,events,noise,float(shade),seed,game,feedback))
+                    new_rows=run_market(bv,sv,events,noise,float(shade),seed,game,feedback)
+                    for row in new_rows:
+                        row.update(source_profile_index=source_index,base_market_id=f'{seed}:{game}',total_shading=TOTAL)
+                    rows.extend(new_rows)
         print('Simulated seed',seed+1,'/',args.seeds,'snapshots',len(rows),flush=True)
     frame=pd.DataFrame(rows)
     assert len(frame)>0
-    frame=batch_predict(frame,paper,models)
+    frame=batch_predict(frame,paper,models,out/'features.csv.gz' if args.export_features else None)
     frame.to_csv(out/'snapshot_predictions.csv.gz',index=False,compression='gzip')
     summ,market,paired=summarize(frame,out)
     figures(summ,frame,out)

@@ -1,0 +1,14 @@
+{
+  "contracts": 100,
+  "days": 18,
+  "first_half_contracts": 52,
+  "second_half_contracts": 48,
+  "legacy_prediction_max_error": 0.0,
+  "selection": "16 odd-numbered December days x six delivery-start hours (02,06,10,14,18,22) plus four prior pilot contracts: Dec 1/4/7 at 16:00, Dec 10 at 20:00",
+  "second_month": "not present in supplied data",
+  "checkpoint": "Exact elapsed minutes from first observed Spanish order; legacy_open_5m is first 5-minute clock tick. pretrade_last is retrospective diagnostic.",
+  "targets": "Last 15/30/60 min before gate closure; Spain-involved trades. Excludes comparisons with overlapping target window or same-timestamp target trade.",
+  "gap_percent": "Median of 100*(reference-midpoint)/abs(reference) over nonzero references; EUR/MWh signed gap computed over all matched contracts.",
+  "features": "Cumulative submissions, not active book; unweighted quantiles; spread = median ask - median bid (can be negative); paper_scale = combined Q65 - Q35. Both correction coefficients fitted by absolute loss on training data only.",
+  "uncertainty": "Exploratory paired delivery-day bootstrap for median paired error improvement, not difference of medians; few held-out days. Wilcoxon at contract level descriptive, not adjusted for day dependence/multiple testing."
+}

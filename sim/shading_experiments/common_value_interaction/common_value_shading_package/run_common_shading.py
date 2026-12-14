@@ -8,8 +8,11 @@ import sys, json, argparse, pathlib, os, time
 import numpy as np, pandas as pd
 import catboost as cb
 HOME=pathlib.Path(__file__).resolve().parent
-SIM=HOME/'sim'/'ML_sim-main' if (HOME/'sim'/'ML_sim-main'/'sim_market.py').exists() else HOME.parent
+SIM=HOME.parents[2]
 sys.path.insert(0,str(SIM))
+from sim_paths import add_paper_imports
+from feature_export import export_features
+add_paper_imports()
 from sim_market import Round,Config,offer_times
 from data_helpers.comp_equilibrium import get_equilibrium
 Q=np.linspace(0,1,11)
@@ -79,7 +82,10 @@ def market_rows(bv,sv,events,noise,shade,common_weight,market_id,total_shade,fee
 
 def main():
     pa=argparse.ArgumentParser();pa.add_argument('--markets',type=int,default=30);pa.add_argument('--offers',type=int,default=45);pa.add_argument('--total-shading',type=float,default=.40)
-    args=pa.parse_args();out=HOME/('results' if np.isclose(args.total_shading,.40) else f'results_total_{args.total_shading:.3f}');out.mkdir(exist_ok=True)
+    pa.add_argument('--out',type=pathlib.Path)
+    pa.add_argument('--export-features',action='store_true')
+    pa.add_argument('--seed',type=int,default=283041)
+    args=pa.parse_args();out=args.out.resolve() if args.out else HOME/('results' if np.isclose(args.total_shading,.40) else f'results_total_{args.total_shading:.3f}');out.mkdir(parents=True,exist_ok=True)
     paper=cb.CatBoostRegressor();paper.load_model(str(HOME/'prior/previous/original_full_lab_baseline.cbm'))
     can=cb.CatBoostRegressor();can.load_model(str(HOME/'prior/results/ikica_flexible100_canonical.cbm'))
     rich=cb.CatBoostRegressor();rich.load_model(str(HOME/'prior/results/ikica_flexible100_combined_plus_blocks.cbm'))
@@ -88,14 +94,14 @@ def main():
     if not raw_csv.exists():
         raise FileNotFoundError(f'{raw_csv} (create via extract_source_profiles.py)')
     lab=pd.read_csv(raw_csv); profiles=[]
-    for _,g in lab.groupby(['treatment','game']):
+    for (treatment,game),g in lab.groupby(['treatment','game']):
         b=g[g.side.eq('Buyer')].valuation.to_numpy(float);s=g[g.side.eq('Seller')].valuation.to_numpy(float)
-        if len(b)>=2 and len(s)>=2:profiles.append((b,s))
+        if len(b)>=2 and len(s)>=2:profiles.append((b,s,str(treatment),str(game)))
     LAMS=[0.,.25,.5,.75,.95]; SHADES=[args.total_shading*x for x in (.125,.3125,.5,.6875,.875)]
-    rng=np.random.default_rng(283041)
+    rng=np.random.default_rng(args.seed)
     rows=[];start=time.monotonic()
     for k in range(args.markets):
-        b0,s0=profiles[int(rng.integers(len(profiles)))];n=len(b0)+len(s0)
+        b0,s0,source_treatment,source_game=profiles[int(rng.integers(len(profiles)))];n=len(b0)+len(s0)
         center,_,_=equilibrium(b0,s0)
         u=rng.normal(0,5,n)
         events=list(zip(offer_times(rng,args.offers),rng.integers(n,size=args.offers)))
@@ -105,7 +111,10 @@ def main():
             bv,sv=vals[:len(b0)],vals[len(b0):]
             for shade in SHADES:
                 for fb in [False,True]:
-                    rows.extend(market_rows(bv,sv,events,noise,shade,lam,k,args.total_shading,fb))
+                    new_rows=market_rows(bv,sv,events,noise,shade,lam,k,args.total_shading,fb)
+                    for row in new_rows:
+                        row.update(source_treatment=source_treatment,source_game=source_game,simulation_seed=args.seed,base_market_id=f'{args.seed}:{k}',total_shading=args.total_shading)
+                    rows.extend(new_rows)
         if (k+1)%5==0:print('markets',k+1,'rows',len(rows),'elapsed',round(time.monotonic()-start),flush=True)
     df=pd.DataFrame(rows);X=np.stack(df.pop('_x'));R=np.stack(df.pop('_r'));m=df.pop('_m').to_numpy();s=df.pop('_s').to_numpy()
     assert R.shape[1]==70
@@ -115,6 +124,8 @@ def main():
         df['ape_'+name]=100*np.abs(df[name]-df.ce)/np.maximum(1,abs(df.ce))
     df['ce_minus_mid']=df.ce-df.revealed_mid
     df.to_csv(out/'snapshots.csv.gz',index=False,compression='gzip')
+    if args.export_features:
+        export_features(df,X,R,m,s,out/'features.csv.gz')
     agg={'n_snapshots':('event','size'),'median_bias':('ce_minus_mid','median'),'ce_width':('ce_interval_width','first'),
          'eq_quantity':('equilibrium_quantity','first'),'max_n_trades':('n_trades','max'),'resting_availability':('resting_mid',lambda x:x.notna().mean())}
     agg.update({f'mdape_{name}':('ape_'+name,'median') for name in ['revealed_mid','resting_mid','gbt_paper3','gbt_canonical100','gbt_combined100']})
@@ -141,7 +152,7 @@ def main():
             a.set_title(label);a.set_xlabel('Buyer − seller shading')
         axes[0].set_ylabel('Median market MdAPE (%)');axes[-1].legend(title='Common value',fontsize=8)
         fig.tight_layout();fig.savefig(out/f'errors_2d_{int(fb)}.png',dpi=160);plt.close(fig)
-    checks={'n_base_markets':args.markets,'offers':args.offers,'common_weights':LAMS,'shade_levels':SHADES,
+    checks={'n_base_markets':args.markets,'simulation_seed':args.seed,'feature_export':args.export_features,'offers':args.offers,'common_weights':LAMS,'shade_levels':SHADES,
             'u_sd':5,'total_shading':args.total_shading,'source_profile':'Ikica lab, one draw per market (profile reused across interventions)',
             'common_values':'v_i(lam) = center + (1-lam)*(original_i-center) + lam*u_i, u_i fixed Normal(0,5)',
             'note':'This is shared reference-value concentration, NOT a dynamic common-value learning model; no private informational signals.',

@@ -1,0 +1,8 @@
+test_subset,contrast,baseline,challenger,markets,profiles,paired_advantage_pp,win_fraction,profile_bootstrap_lo,profile_bootstrap_hi
+all,residual_vs_direct_narrow,narrow_direct,narrow_residual,2500,17,0.0210046600869011,0.508,-0.0949164435112093,0.1375438492155373
+all,residual_vs_direct_diverse_matched,diverse_matched_direct,diverse_matched_residual,2500,17,0.0160974735072807,0.5112,-0.0508362305921401,0.0838804686680088
+all,residual_vs_direct_diverse_full,diverse_full_direct,diverse_full_residual,2500,17,-0.0005289620930184,0.5,-0.0910162856992178,0.0622192334422021
+all,diversity_size_matched_direct,narrow_direct,diverse_matched_direct,2500,17,4.660709183765979,0.6948,3.150826525438637,6.93935892575979
+all,diversity_size_matched_residual,narrow_residual,diverse_matched_residual,2500,17,4.94738495632361,0.7012,3.0230464914069453,7.444562069519512
+all,more_data_direct,diverse_matched_direct,diverse_full_direct,2500,17,-0.032863773891226,0.4772,-0.0767401995202777,0.0166017823889301
+all,more_data_residual,diverse_matched_residual,diverse_full_residual,2500,17,-0.0554419646373698,0.4608,-0.1020846414403067,-0.002646901423625

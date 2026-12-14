@@ -13,7 +13,9 @@ import pandas as pd,numpy as np,catboost as cb
 BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))
 from feather_readonly import read_feather
-REPO=BASE/'repo/inverse_experimental_markets-main'
+sys.path.insert(0,str(BASE.parents[2]))
+from sim_paths import PAPER_REPO
+REPO=PAPER_REPO
 OUT=BASE/'results';OUT.mkdir(exist_ok=True)
 START=time.monotonic()
 QS=np.linspace(0,1,11)

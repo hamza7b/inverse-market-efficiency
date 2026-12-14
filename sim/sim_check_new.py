@@ -6,7 +6,7 @@ from dataclasses import replace
 import numpy as np
 import pandas as pd
 
-from Simulation.sim_market import Config, simulate
+from sim_market import Config, simulate
 
 K = ["game", "round"]
 for cfg in (Config(n_games=60), Config(name="learning_traders", trader="zip", n_games=60),
