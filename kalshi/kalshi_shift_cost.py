@@ -1,8 +1,8 @@
 """What does the lab model's constant shift cost? Score Kalshi mid + c against the outcome, by minute.
 
 On the 7 recorded KXBTC15M markets the lab CEP GBT model was the mid plus a constant
-(kalshi_results/summary.json, k10 book): +2.6 cents (paper model), +1.29 cents (retrained live model).
-Here we add that constant to the mid of the 1,328 settled markets (kalshi_results/minute_eval/panel_minutes.csv,
+(kalshi/results/summary.json, k10 book): +2.6 cents (paper model), +1.29 cents (retrained live model).
+Here we add that constant to the mid of the 1,328 settled markets (kalshi/results/minute_eval/panel_minutes.csv,
 built by kalshi_minute_eval.py) and compare Brier and log loss with the plain mid.
 Exact for Brier: Brier(mid + c) - Brier(mid) = c^2 + 2c * mean(mid - y).
 """
@@ -10,7 +10,7 @@ import os
 import numpy as np, pandas as pd
 from kalshi_minute_eval import scores, ci
 
-OUT = "kalshi_results/minute_eval"
+OUT = "kalshi/results/minute_eval"
 SHIFTS = {"paper_gbt": 0.026, "live_gbt": 0.0129}
 B, SEED = 1000, 0
 

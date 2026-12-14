@@ -1,0 +1,7 @@
+quantity,resample,value,lo,hi
+"Brier cost of mid + 2.6c, minutes 1-14",markets,0.00106,6e-05,0.00199
+"Brier cost of mid + 2.6c, minutes 1-14",days,0.00106,0.00028,0.0018
+"calibration slope, minutes 2-5",markets,0.86791,0.74902,0.99461
+"calibration slope, minutes 2-5",days,0.86791,0.76925,0.97953
+"Brier option - mid, minutes 1-14",markets,0.0026,0.00102,0.00398
+"Brier option - mid, minutes 1-14",days,0.0026,0.0012,0.00403

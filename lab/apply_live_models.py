@@ -3,8 +3,8 @@
 Fits the models once on all of Ikica with live features (same code as lin_eval),
 caches them in model_cache/ikica_live_models.pkl, then runs the same comparisons
 as before so the paper-feature results and these can be put side by side:
-  Kalshi:     kalshi_apply_models.summarise  -> kalshi_results/summary_live_models.json
-  Polymarket: task5_apply_models.summarise   -> task5_results/summary_live_models.json
+  Kalshi:     kalshi_apply_models.summarise  -> kalshi/results/summary_live_models.json
+  Polymarket: task5_apply_models.summarise   -> polymarket/results/summary_live_models.json
 
 Run:  PYTHONPATH=inverse_experimental_markets-main:inverse_experimental_markets-main/scripts \
       ~/venvs/inverse-markets/bin/python apply_live_models.py
@@ -50,9 +50,9 @@ def main():
         df = df[~df["one_side_empty"]].reset_index(drop=True)
         pred = ka.predict(df, feats, models)
         pd.concat([df[["ticker", "time", "mid", "spread", "realized_price", "result"]], pred], axis=1) \
-            .to_parquet(Path("kalshi_results") / (Path(f).stem + "_pred_live_models.parquet"))
+            .to_parquet(Path("kalshi/results") / (Path(f).stem + "_pred_live_models.parquet"))
         ks[Path(f).stem] = ka.summarise(df, pred)
-    Path("kalshi_results/summary_live_models.json").write_text(json.dumps(ks, indent=2))
+    Path("kalshi/results/summary_live_models.json").write_text(json.dumps(ks, indent=2))
 
     pm = {}
     rlm, _cemh, gbt_cep, gbt_ae = models
@@ -61,7 +61,7 @@ def main():
         df = pd.read_parquet(f)
         pred = t5.predict(df, feats, rlm, gbt_cep, gbt_ae)
         pm[f.stem] = t5.summarise(df, pred)
-    Path("task5_results/summary_live_models.json").write_text(json.dumps(pm, indent=2))
+    Path("polymarket/results/summary_live_models.json").write_text(json.dumps(pm, indent=2))
     print(json.dumps({"kalshi": ks, "polymarket": pm}, indent=2))
 
 

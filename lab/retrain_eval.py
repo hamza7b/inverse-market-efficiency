@@ -23,7 +23,7 @@ import lin_eval as le
 from data_helpers.preprocessors.scalers import denormalize_feats, normalize_feats
 from live_features import build
 
-OUT = Path("retrain_results")
+OUT = Path("lab/results")
 N_FOLDS = 5
 
 

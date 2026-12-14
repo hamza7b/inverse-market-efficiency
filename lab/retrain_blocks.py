@@ -23,7 +23,7 @@ over all columns of the set, so for two blocks over 44 numbers.
 Run (from ML/):
   PYTHONPATH=inverse_experimental_markets-main:inverse_experimental_markets-main/scripts:. \
   ~/venvs/inverse-markets/bin/python retrain_blocks.py
-Output: retrain_results/blocks_summary.json, blocks_table.csv, blocks_cache/
+Output: lab/results/blocks_summary.json, blocks_table.csv, blocks_cache/
 """
 import json
 import time
@@ -37,7 +37,7 @@ from live_features import build, load, KEYS
 from polymarket_converter import BUY_COLS, SELL_COLS, QUANTS
 from retrain_eval import prep, fold_ids, predict, ape, buckets, N_FOLDS
 
-OUT = Path("retrain_results")
+OUT = Path("lab/results")
 CACHE = OUT / "blocks_cache"
 RUN_COLS = BUY_COLS + SELL_COLS
 

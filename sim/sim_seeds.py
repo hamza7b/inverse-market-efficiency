@@ -1,10 +1,10 @@
 """Repeat sim_eval's scoring with more random seeds, to see how solid the numbers are.
 
-Seed 0 is the run already saved in sim_results/scenarios.json (same code path).
+Seed 0 is the run already saved in sim/results/scenarios.json (same code path).
 Each extra (scenario, seed) result is saved as soon as it is done in
-sim_results/seeds.json, so a stopped run can resume where it left off.
+sim/results/seeds.json, so a stopped run can resume where it left off.
 
-Summary (sim_results/seeds_summary.csv): for every scenario and score, the mean and
+Summary (sim/results/seeds_summary.csv): for every scenario and score, the mean and
 the min-max over seeds of the median error, and for each model-vs-simple-guess pair
 in how many seeds the model had the lower error.
 
@@ -23,7 +23,7 @@ import pandas as pd
 from sim_eval import MODELS, score
 from sim_market import SCENARIOS
 
-OUT = Path("sim_results")
+OUT = Path("sim/results")
 STORE = OUT / "seeds.json"
 SCORES = {"AE_gbt_live": "ae_gbt_live", "AE_rlm_live": "ae_ob_rlm_live", "AE_naive1": "ae_naive_1",
           "CE_gbt_live": "cep_gbt_live", "CE_gbt_paper": "cep_gbt_running", "CE_cemh": "cep_cemh",

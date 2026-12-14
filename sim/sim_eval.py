@@ -25,7 +25,7 @@ import pandas as pd
 from sim_support import BUY_COLS, SELL_COLS, ape, predict, recompute
 from sim_market import SCENARIOS, simulate
 
-OUT = Path("sim_results")
+OUT = Path("sim/results")
 MODELS = {"running": "model_cache/ikica_full_models.pkl", "live": "model_cache/ikica_live_models.pkl"}
 K = ["treatment", "game", "round"]
 

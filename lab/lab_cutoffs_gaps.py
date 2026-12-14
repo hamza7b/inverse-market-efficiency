@@ -1,7 +1,7 @@
 """(1) Lab price error before / after k deals, k = 1, 2, 3 (saved held-out predictions).
 (2) Reference price minus median midpoint (lab, Lin, Kalshi), for Prof. Nax's table.
 Median midpoint = (median buyer quote + median seller quote) / 2, two-sided snapshots only.
-Output: retrain_results/cutoffs_deals.csv, reference_gaps.csv
+Output: lab/results/cutoffs_deals.csv, reference_gaps.csv
 """
 import numpy as np
 import pandas as pd
@@ -12,7 +12,7 @@ from polymarket_converter import BUY_COLS, SELL_COLS
 # ---- cutoffs
 rows = []
 for kind, label in (("running", "paper features"), ("live", "waiting only")):
-    p = pd.read_feather(f"retrain_results/cv_pred_{kind}.ft")
+    p = pd.read_feather(f"lab/results/cv_pred_{kind}.ft")
     nd = p.n_unique_deals_round.astype(float).to_numpy()
     tgt = p.ce_target.astype(float).to_numpy()
     models = [("cep_gbt", label)] + ([("cep_cemh", "trade prices only (CEMH)")] if kind == "running" else [])
@@ -23,7 +23,7 @@ for kind, label in (("running", "paper features"), ("live", "waiting only")):
                 rows.append(dict(k=k, side=side, model=name, snapshots=int((s & np.isfinite(e)).sum()),
                                  median_ape_pct=100 * np.nanmedian(e[s]) if np.isfinite(e[s]).any() else np.nan))
 cut = pd.DataFrame(rows)
-cut.to_csv("retrain_results/cutoffs_deals.csv", index=False)
+cut.to_csv("lab/results/cutoffs_deals.csv", index=False)
 print(cut.round(2).to_string(index=False))
 
 # ---- gaps
@@ -42,13 +42,13 @@ b5, s5 = BUY_COLS[5], SELL_COLS[5]
 for kind, label in (("running", "paper"), ("live", "waiting only")):
     d = prep(build(kind))
     add("lab (Ikica)", label, d.ce_round.to_numpy(float), mid_of(d, b5, s5), "price units")
-lin = pd.read_feather("retrain_results/blocks_cache/lin_blocks.ft")
+lin = pd.read_feather("lab/results/blocks_cache/lin_blocks.ft")
 for kind, label in (("running", "paper"), ("live_next", "waiting only")):
     add("Lin et al.", label, lin.ce_round.to_numpy(float),
         mid_of(lin, b5.replace("running_", kind + "__"), s5.replace("running_", kind + "__")), "price units")
 
 # Kalshi: the outcome is 0 or 1, so the MEAN of outcome - midpoint, bootstrap over markets
-pan = pd.read_parquet("kalshi_results/models_eval/panel_features.parquet")
+pan = pd.read_parquet("kalshi/results/models_eval/panel_features.parquet")
 pan = pan[pan.mid.notna()]
 rng = np.random.default_rng(0)
 for tag, label in (("k10", "waiting, best 10 levels"), ("kall", "waiting, all levels"), (None, "best bid and ask")):
@@ -60,5 +60,5 @@ for tag, label in (("k10", "waiting, best 10 levels"), ("kall", "waiting, all le
                     median_gap=g["sum"].sum() / g["count"].sum(), unit="cents",
                     lo=np.percentile(boot, 2.5), hi=np.percentile(boot, 97.5)))
 out = pd.DataFrame(out)
-out.to_csv("retrain_results/reference_gaps.csv", index=False)
+out.to_csv("lab/results/reference_gaps.csv", index=False)
 print(out.round(3).to_string(index=False))

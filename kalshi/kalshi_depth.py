@@ -2,7 +2,7 @@
 
 Same markets, minutes and scoring as kalshi_models_eval.py (run its `panel` and `fit` stages
 first). Features are rebuilt with the best 5, 10, 20 and all levels per side. 10 and all must
-reproduce the earlier predictions exactly. Output: kalshi_results/depth/
+reproduce the earlier predictions exactly. Output: kalshi/results/depth/
 """
 from pathlib import Path
 
@@ -14,7 +14,7 @@ from kalshi_load import read_polls, yes_book
 from kalshi_models_eval import BOOKS, COLS, OUT as BASE, q_level, score
 import pickle
 
-OUT = Path("kalshi_results/depth")
+OUT = Path("kalshi/results/depth")
 DEPTHS = {"5": 5, "10": 10, "20": 20, "all": None}
 MODELS = {"lab_paper": "model_cache/ikica_full_models.pkl",
           "lab_live": "model_cache/ikica_live_models.pkl"}

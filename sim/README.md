@@ -34,7 +34,7 @@ I scored two versions of the models, both trained on the lab data:
 - **paper features**: the original features, where a trader stays in the book after trading
 - **live features**: waiting orders only, which is what a real order book shows
 
-They are compared with simple guesses: "efficiency = 1", the last trade price, and the midpoint of the book. Errors are median absolute percentage errors, 20 seeds per scenario (`sim_results/seeds_summary.csv` has the ranges).
+They are compared with simple guesses: "efficiency = 1", the last trade price, and the midpoint of the book. Errors are median absolute percentage errors, 20 seeds per scenario (`sim/results/seeds_summary.csv` has the ranges).
 
 | scenario | true AE | AE error, GBT live | AE error, "always 1" | CEP error, GBT paper | CEP error, book midpoint |
 |---|---|---|---|---|---|
@@ -68,7 +68,7 @@ What I take from it:
 - `sim_check_new.py`: quick check that learning traders and market makers behave
 - `sim_support.py`: small helpers (features with and without finished traders, predict, error)
 - `train_models.py`: fits the lab models once and saves them in `model_cache/`
-- `sim_results/`: my saved results
+- `sim/results/`: my saved results
 
 - `sim_masks.py`: hide traders or delete orders from the book
 

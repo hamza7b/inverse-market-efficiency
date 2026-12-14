@@ -3,7 +3,7 @@
 Varies: handling of midpoints near 0 and 1, first against second half of the sample, and the
 volatility window of the option value. Also the calibration slope pooled over minutes 2 to 5
 with markets as clusters. 95% intervals = 1000 bootstrap draws of whole markets.
-Needs the cache of kalshi_minute_eval.py. Output: kalshi_results/robust/
+Needs the cache of kalshi_minute_eval.py. Output: kalshi/results/robust/
 """
 from pathlib import Path
 
@@ -12,7 +12,7 @@ import pandas as pd
 
 import kalshi_minute_eval as me
 
-OUT = Path("kalshi_results/robust")
+OUT = Path("kalshi/results/robust")
 B, SEED = 1000, 0
 GROUPS = {"2-5": [2, 3, 4, 5], "6-13": list(range(6, 14)), "14": [14]}
 # name: (logit clip, drop midpoints at or beyond this distance from 0 and 1)

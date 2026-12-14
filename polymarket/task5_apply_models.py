@@ -30,7 +30,7 @@ from data_helpers.preprocessors.scalers import denormalize_feats, normalize_feat
 
 PRICE_SCALE = 100.0  # converter default, predictions are divided back to 0-1 prices
 HORIZONS_S = (600, 3600)
-OUT = Path("task5_results")
+OUT = Path("polymarket/results")
 
 
 def predict(df, feats, rlm_per_round, gbt_cep, gbt_ae):

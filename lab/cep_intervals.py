@@ -14,7 +14,7 @@ paper). Transfer: fit on all of Ikica, test on Lin et al. (2020).
 Run (from ML/):
   PYTHONPATH=inverse_experimental_markets-main:inverse_experimental_markets-main/scripts:. \
   ~/venvs/inverse-markets/bin/python cep_intervals.py
-Output: retrain_results/intervals/ (summary.csv, by_treatment.csv, preds.ft)
+Output: lab/results/intervals/ (summary.csv, by_treatment.csv, preds.ft)
 """
 from pathlib import Path
 
@@ -26,7 +26,7 @@ import lin_eval as le
 from data_helpers.preprocessors.scalers import normalize_feats
 from retrain_blocks import ikica_sets, lin_sets, lin_blocks, feat_cols
 
-OUT = Path("retrain_results/intervals")
+OUT = Path("lab/results/intervals")
 SETS = ("paper", "live", "live+running")
 ALPHAS = (0.1, 0.9)
 

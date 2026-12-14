@@ -33,7 +33,7 @@ from data_helpers.preprocessors.scalers import denormalize_feats, normalize_feat
 
 PRICE_SCALE = 100.0
 CHECK_SECONDS = (30, 120, 300, 600, 840)
-OUT = Path("kalshi_results")
+OUT = Path("kalshi/results")
 CACHE = Path("model_cache/ikica_full_models.pkl")
 
 

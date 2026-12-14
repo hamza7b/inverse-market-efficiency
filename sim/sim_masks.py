@@ -12,7 +12,7 @@ visible waiting book (best visible bid and ask).
 Run from the repo root:
   PYTHONPATH=inverse_experimental_markets-main:inverse_experimental_markets-main/scripts:. \
   ~/venvs/inverse-markets/bin/python sim_masks.py [n_seeds, default 5]
-Results: sim_results/masks_all.csv (per seed), masks_summary.csv, fig_masks.png. Resumes from masks_all.csv.
+Results: sim/results/masks_all.csv (per seed), masks_summary.csv, fig_masks.png. Resumes from masks_all.csv.
 """
 import pickle
 import sys
@@ -26,7 +26,7 @@ from sim_support import BUY_COLS, SELL_COLS, ape, predict, recompute
 from sim_eval import MODELS
 from sim_market import Config, simulate
 
-OUT = Path("sim_results")
+OUT = Path("sim/results")
 STORE = OUT / "masks_all.csv"
 LEVELS = [0.8, 0.6, 0.4, 0.2]
 MASKS = [("none", 1.0)] + [(m, v) for m in ("hide_traders", "delete_orders") for v in LEVELS]

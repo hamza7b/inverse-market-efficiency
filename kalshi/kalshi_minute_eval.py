@@ -6,17 +6,17 @@
      1-min candles. Scored against the outcome next to the Kalshi mid.
 
 Usage:
-  python kalshi_minute_eval.py fetch     # strikes from Kalshi, Coinbase candles (cached in kalshi_calib/)
-  python kalshi_minute_eval.py analyze   # tables + figures in kalshi_results/minute_eval/
-Uses the settled markets cached by kalshi_calibration.py (kalshi_calib/markets.json, raw/).
+  python kalshi_minute_eval.py fetch     # strikes from Kalshi, Coinbase candles (cached in kalshi/calib/)
+  python kalshi_minute_eval.py analyze   # tables + figures in kalshi/results/minute_eval/
+Uses the settled markets cached by kalshi_calibration.py (kalshi/calib/markets.json, raw/).
 """
 import json, os, sys, time, datetime as dt
 import urllib.request, urllib.error
 import numpy as np, pandas as pd
 from scipy.stats import norm
 
-CAL = "kalshi_calib"
-OUT = "kalshi_results/minute_eval" + os.environ.get("OUT_SUFFIX", "")
+CAL = "kalshi/calib"
+OUT = "kalshi/results/minute_eval" + os.environ.get("OUT_SUFFIX", "")
 STRIKES = os.path.join(CAL, "strikes.json")
 SPOT = os.path.join(CAL, "coinbase_btcusd_1m.csv")
 KALSHI = "https://api.elections.kalshi.com/trade-api/v2"

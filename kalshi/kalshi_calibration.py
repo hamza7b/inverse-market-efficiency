@@ -14,7 +14,7 @@ HEADERS = {"User-Agent": "research-client"}
 SERIES = "KXBTC15M"
 DAYS_BACK = 14
 CHECKPOINTS = [1, 3, 5, 8, 10, 12, 14]
-OUT = "kalshi_calib"
+OUT = "kalshi/calib"
 RAW = os.path.join(OUT, "raw")
 
 

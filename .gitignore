@@ -10,7 +10,12 @@ kalshi_books*/
 kalshi_trades/
 kalshi_features/
 polymarket_features/
-kalshi_calib/raw/
+kalshi/calib/raw/
+kalshi/calib/markets.json
+kalshi/calib/strikes.json
+kalshi/calib/coinbase_btcusd_1m.csv
+kalshi/calib/panel.csv
+lab/results/blocks_cache/
 *.parquet
 *.ft
 *.jsonl

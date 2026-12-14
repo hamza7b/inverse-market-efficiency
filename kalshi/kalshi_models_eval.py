@@ -20,7 +20,7 @@ book / tape instead of one trader per price level.
 Run from the repo root:
   PYTHONPATH=inverse_experimental_markets-main:inverse_experimental_markets-main/scripts:. \
   ~/venvs/inverse-markets/bin/python kalshi_models_eval.py [panel|fit|score|all]
-Output: kalshi_results/models_eval/
+Output: kalshi/results/models_eval/
 """
 import glob
 import json
@@ -43,7 +43,7 @@ from polymarket_converter import QUANTS
 
 BOOKS = Path("kalshi_books/KXBTC15M")
 TRADES = Path("kalshi_trades/KXBTC15M")
-OUT = Path("kalshi_results/models_eval")
+OUT = Path("kalshi/results/models_eval")
 MINUTES = list(range(1, 15))
 PARTIAL = {"KXBTC15M-26DEC090730-30", "KXBTC15M-26DEC090815-15",
            "KXBTC15M-26DEC071315-15", "KXBTC15M-26DEC071045-45"}
