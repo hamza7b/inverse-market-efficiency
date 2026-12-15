@@ -51,6 +51,7 @@ To browse the results without running anything, open [`report_tables.ipynb`](rep
 | II-C, cost of the lab constant | `kalshi/robust`, `kalshi/shift_cost` | `kalshi/results/robust/option_and_bias.csv` |
 | Tables VIII, IX | `sim/sim_seeds` | `sim/results/seeds_summary.csv` |
 | Table X, Figure 3 | `sim/sim_masks` | `sim/results/masks_summary.csv`, `fig_masks.png` |
+| Section III-D, empirical common-value dial | `sim/sim_common_value_dial` | `sim/results/common_value_dial_summary.csv`, `common_value_dial.png` |
 | Table XIII, Section V-F | `kalshi/minute_eval` | `kalshi/results/minute_eval/` |
 | Tables XIV, XV | `kalshi/models_fit`, `kalshi/models_score` | `kalshi/results/models_eval/` |
 | Table XVI | `kalshi/costs` | `kalshi/results/models_eval/costs_*.csv` |
