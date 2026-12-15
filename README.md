@@ -64,7 +64,7 @@ To browse the results without running anything, open [`report_tables.ipynb`](rep
 | Ikica et al. (2023), Lin et al. (2020) | paper repository (Setup, step 2) | about 300 MB |
 | Kalshi, 1,328 settled markets: market list, strikes, Coinbase candles, Kalshi one-minute candles | committed in `kalshi/calib/` (`raw.zip` is unpacked by `reproduce.py`) | 3 MB |
 | Kalshi, 179 recorded markets: per-minute panel | committed in `kalshi/results/models_eval/` | 2 MB |
-| Kalshi, raw recorded books and trades (7-9 Dec, 28 Nov 2026) | external download, `kalshi/download_recordings.py` | 470 MB |
+| Kalshi, raw recorded books and trades (7-9 Dec, 28 Nov 2026) | release `data-2026-12` of this repository, fetched by `kalshi/download_recordings.py` (SHA-256 checked) | 359 MB zip |
 | OMIE, December 2023 | official OMIE archive, see `electricity/` | |
 
 The Kalshi data were collected from Kalshi's public API (no account needed) and the spot prices from Coinbase's public API. The Kalshi recordings cannot be downloaded again from Kalshi, which is why they are hosted separately.

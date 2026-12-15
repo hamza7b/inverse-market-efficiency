@@ -1,7 +1,8 @@
 """Download the recorded Kalshi order books and trades (7-9 December 2026, plus 28 November).
 
 They were recorded live from Kalshi's public API with kalshi_recorder.py and kalshi_trades.py and
-cannot be downloaded again from Kalshi. About 470 MB, so they are hosted outside GitHub.
+cannot be downloaded again from Kalshi. They are attached to the GitHub release `data-2026-12` of this
+repository as one zip (359 MB, 470 MB unpacked), because they are too large for the repository itself.
 
     python kalshi/download_recordings.py
 
@@ -15,7 +16,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-URL = ""        # TODO: link to kalshi_recordings_2026-12.zip once uploaded (e.g. Zenodo)
+URL = "https://github.com/hamza7b/inverse-market-efficiency/releases/download/data-2026-12/kalshi_recordings_2026-12.zip"
 SHA256 = "9eafab6223013fb766f323a1da8de23c9684c9f08996ba6ff13e22aef26c63af"
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "kalshi_recordings_2026-12.zip"
