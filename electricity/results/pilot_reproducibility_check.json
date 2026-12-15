@@ -1,0 +1,12 @@
+{
+  "all_submissions": {
+    "matched_5min_snapshots": 860,
+    "matched_contracts": 4,
+    "max_abs_prediction_difference_eur_mwh": 8.526512829121202e-14
+  },
+  "latest_participant_unit": {
+    "matched_5min_snapshots": 860,
+    "matched_contracts": 4,
+    "max_abs_prediction_difference_eur_mwh": 9.947598300641403e-14
+  }
+}

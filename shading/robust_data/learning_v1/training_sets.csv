@@ -1,0 +1,4 @@
+training,rows,profiles,base_draws,scenarios,regimes
+narrow,5428,51,80,160,2
+diverse_matched,5428,51,80,3703,80
+diverse_full,217120,51,80,6400,80

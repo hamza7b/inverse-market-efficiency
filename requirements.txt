@@ -8,3 +8,5 @@ patsy
 scipy
 matplotlib
 requests
+
+lz4
