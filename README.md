@@ -19,6 +19,8 @@ To browse the results without running anything, open [`report_tables.ipynb`](rep
 ## Setup
 
 1. Python 3.10 and the packages in `requirements.txt` (`pip install -r requirements.txt`). Jupyter is needed only for the notebook.
+
+   **Environment.** `requirements.txt` is the single environment for the whole repository (exact versions); the paper's models and the `sim/`, `lab/` and `kalshi/` steps reproduce the committed results with it. The two OMIE steps of `electricity/` (`omie_zero_shot`, `omie_adaptive`) were produced with a newer stack (Python 3.14, listed in `docs/requirements-electricity-shading-environment.txt`); with `requirements.txt` they match the saved results up to small last-digit differences (for example a win fraction of 0.47 against 0.48). PyTorch is needed only for the GRU in `enriched/`.
 2. The code and data of the paper, at the commit we used, in `inverse_experimental_markets-main/`:
    ```bash
    git clone https://github.com/asikist/inverse_experimental_markets.git inverse_experimental_markets-main
