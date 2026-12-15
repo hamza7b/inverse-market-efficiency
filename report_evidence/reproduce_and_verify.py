@@ -30,7 +30,7 @@ EXPERIMENTS = {
         "reference": "shading/robust_data/feature_diagnostics",
         "args": [],
     },
-    "chema_report_evidence": {
+    "report_evidence": {
         "script": "report_evidence/rebuild_evidence.py",
         "reference": "report_evidence",
         "args": [],
@@ -60,7 +60,7 @@ def verify(experiment):
     assert expected, f"No reference CSV files in {reference}"
 
     with tempfile.TemporaryDirectory(
-        prefix=f"chema_{experiment}_"
+        prefix=f"{experiment}_"
     ) as tmp:
         output = Path(tmp) / "results"
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fixed-total shading intervention; cumulative/resting midpoint and paper vs separated quote features.
 
-Use Hamza's unmodified sim_market.py and the original authors' Ikica corpus.
+Use the unmodified shared sim_market.py and the original authors' Ikica corpus.
 The original 22-feature GBT checkpoint is loaded; 100-tree controls are fitted on
 Ikica *only* with identical capacity, using run_blocks.py feature definitions.
 All shade treatments reuse each market's valuations, planned events and offer noise.

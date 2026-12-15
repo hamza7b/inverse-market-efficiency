@@ -6,7 +6,7 @@ GRID = f"{BASE}/grid_repro"
 
 STEPS = [
     dict(
-        name="chema_integrity",
+        name="integrity",
         report="Integrity of electricity and shading artifacts",
         script="report_evidence/check_submission.py",
         args=[],
@@ -25,7 +25,7 @@ STEPS = [
         makes=[f"{BASE}/feature_diagnostics_repro/feature_contrasts.csv"],
     ),
     dict(
-        name="chema_report_evidence",
+        name="report_evidence",
         report="Electricity, shading and robust learning tables",
         script="report_evidence/rebuild_evidence.py",
         args=["--out", "report_evidence_repro"],
@@ -105,7 +105,7 @@ STEPS = [
 for step in STEPS:
     if step["name"] in {
         "feature_diagnostics",
-        "chema_report_evidence",
+        "report_evidence",
     }:
         step["script"] = "report_evidence/reproduce_and_verify.py"
         step["args"] = [step["name"]]

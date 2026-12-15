@@ -1,9 +1,10 @@
 """Could the gaps be traded? Spread, cost and model deviations by minute (report Table XVI).
 
 Cost of buying Yes at the ask and holding to settlement = half the spread + taker fee,
-fee = FEE * p * (1 - p) dollars per contract before rounding. FEE = 0.07 is taken from
-secondary sources (Kalshi's API confirms a quadratic fee with multiplier 1 for KXBTC15M):
-check it against Kalshi's official fee schedule.
+fee = M * FEE * p * (1 - p) dollars per contract, before the per-order rounding up to the
+next cent (rounding is left out, so the cost of a single contract is slightly understated).
+FEE = 0.07 is the coefficient of Kalshi's fee schedule; M = 1 for KXBTC15M (Kalshi's public API
+reports a quadratic fee with multiplier 1 for this series).
 Also: profit per contract, after fees, of always buying Yes at the ask when the lab model
 is above it, with a 95% interval from 1,000 resamples of whole markets.
 

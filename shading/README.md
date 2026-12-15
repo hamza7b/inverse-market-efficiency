@@ -59,7 +59,7 @@ python reproduce.py --run --slow --only shading_grid shading_train_canonical sha
 
 These steps generate new simulation data and train new models in separate reproduction directories. They are computationally expensive and require fresh output directories.
 
-For retraining directly from archived simulation features, external data acquisition, dependency versions and experimental limitations, see the [complete reproduction guide](../docs/REPRODUCE_CHEMA.md).
+For retraining directly from archived simulation features, external data acquisition, dependency versions and experimental limitations, see the [complete reproduction guide](../docs/REPRODUCE_ELECTRICITY_SHADING.md).
 
 ## Report correspondence
 

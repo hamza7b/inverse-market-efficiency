@@ -30,4 +30,4 @@ Working notes kept for the record. The report is the reference for results.
 
 - Simulator settings (margins, learning rates, maker spreads and capacity) are design choices, not fitted to data; simulated efficiency is not compared with the laboratory's.
 - Kalshi: three recorded days, markets split at random rather than by time; only errors of several cents in the midpoint would be detectable.
-- The Kalshi taker-fee coefficient (0.07) comes from secondary sources and has to be checked against Kalshi's fee schedule.
+- Kalshi taker fee: M * 0.07 * p * (1 - p) per contract with M = 1 for KXBTC15M (fee schedule and public API); the per-order rounding up to the next cent is not modelled, so the cost of a single contract is slightly understated.

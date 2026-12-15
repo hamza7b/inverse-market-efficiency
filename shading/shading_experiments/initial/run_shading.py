@@ -1,4 +1,4 @@
-"""Controlled shading study on Hamza's simulator, with fixed valuations and quote opportunities.
+"""Controlled shading study on the shared simulator, with fixed valuations and quote opportunities.
 
 Two separate estimands:
 * fixed_quote: each planned quote is observed, without any matching (pure mechanical effect)

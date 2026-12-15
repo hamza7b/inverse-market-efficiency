@@ -28,7 +28,7 @@ Follow the upstream repository's instructions to obtain or generate the followin
 
 Review the upstream dependencies and license. The nested repository is an external dependency and is not tracked in this repository.
 
-The final simulation-learning and evaluation environment uses Python 3.14.3, with installed dependencies recorded in `docs/requirements-chema-environment.txt`. Earlier laboratory models were trained in a different environment: the embedded CatBoost checkpoint metadata identifies version 1.2.8, whereas the newer robust-learning models use CatBoost 1.2.10. Original checkpoints are preserved to allow evaluation without retraining these models.
+The final simulation-learning and evaluation environment uses Python 3.14.3, with installed dependencies recorded in `docs/requirements-electricity-shading-environment.txt`. Earlier laboratory models were trained in a different environment: the embedded CatBoost checkpoint metadata identifies version 1.2.8, whereas the newer robust-learning models use CatBoost 1.2.10. Original checkpoints are preserved to allow evaluation without retraining these models.
 
 OMIEData, Jupyter and nbconvert are additional dependencies for raw day-ahead data retrieval and notebook execution. They are not installed in the final simulation-learning environment, and their original versions have not been recovered.
 
@@ -209,7 +209,7 @@ Keep source code, the 3 OMIE checkpoints, 12 canonical/enriched GBT checkpoints,
 ## Before submission
 
 The upstream repository commit, historical source hashes, frozen model hashes and experimental configurations are recorded for reproducibility. The verified Python environment is recorded in
-`docs/requirements-chema-environment.txt`, alongside the
+`docs/requirements-electricity-shading-environment.txt`, alongside the
 team's shared root `requirements.txt`.
 
 To verify the submission, clone the repository into a clean working directory, install the dependencies, obtain the required external datasets and run the quick verification commands described above. Where computational resources permit, reproduce the complete pipeline using separate output directories.

@@ -1,4 +1,4 @@
-"""Summarize saved paired Hamza-simulator experiment without retraining."""
+"""Summarize saved paired simulator experiment without retraining."""
 from pathlib import Path
 import numpy as np
 import pandas as pd

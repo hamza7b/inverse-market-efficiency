@@ -1,6 +1,6 @@
 # Joint common-value concentration and shading asymmetry experiment
 
-**Date:** 8 December 2026. Companion add-on for Hamza's unchanged double-auction simulator, with three frozen Ikica-trained CatBoost models from the previous fixed-total shading experiment. Nothing is fitted on these synthetic outcomes.
+**Date:** 8 December 2026. Companion add-on for the unchanged shared double-auction simulator, with three frozen Ikica-trained CatBoost models from the previous fixed-total shading experiment. Nothing is fitted on these synthetic outcomes.
 
 ## Question
 
@@ -16,9 +16,9 @@ Can buyer/seller shading asymmetry reverse the relationship between a visible qu
   The reference component is shared, the small `u_i` offsets are private, and all random values are held paired across scenarios. This is a **common-reference concentration experiment**, not a dynamic information-learning common-value market; higher `lambda` changes true private values and CEP.
 - Common weights: 0%, 25%, 50%, 75%, and 95%. Five shading-asymmetry levels for each total shading level (4% and 40%). Buyer fractions of the total: 12.5%, 31.25%, 50%, 68.75%, and 87.5%; sellers get the remainder.
 - Posted quote `b_i = round(value_i*(1 - s_B*m_j))` for buyers, `a_i = round(cost_i*(1+s_S*m_j))` for sellers, with a fixed `m_j ~ Uniform(.8,1.2)` per pre-planned quote. Times, candidate quote participants, valuations and noise are paired across shading scenarios.
-- Two modes: Hamza's `Round.post` matching and trader exit (`feedback=True`), and fixed quote stream with no executions (`False`). Snapshot times are the planned quote opportunities *after both sides have been revealed*, so comparisons are conditional on that availability.
+- Two modes: the simulator's `Round.post` matching and trader exit (`feedback=True`), and fixed quote stream with no executions (`False`). Snapshot times are the planned quote opportunities *after both sides have been revealed*, so comparisons are conditional on that availability.
 - CEP and its equilibrium-price range are **recomputed for each lambda** from the resultant buyer valuations and seller costs. If no mutually profitable trades exist, a conventional midpoint of the no-trade equilibrium interval is used; the interval width is saved and should be reported. In the supplied 24-market runs the recorded equilibrium quantity is positive for all scenarios, although the simulated trading mechanism often executes no trades under 40% shading and high common weights.
-- Estimators: cumulatively revealed quote midpoint (includes executed orders); **true resting** midpoint from Hamza's active book when both sides are present; frozen Ikica 3-tree model (`gbt_paper3`); frozen Ikica canonical 100-tree GBT (`gbt_canonical100`); and frozen same-capacity cumulative+waiting+executed 70-feature GBT (`gbt_combined100`). All model inputs use simulated observed bids and asks only, never private values.
+- Estimators: cumulatively revealed quote midpoint (includes executed orders); **true resting** midpoint from the simulator's active book when both sides are present; frozen Ikica 3-tree model (`gbt_paper3`); frozen Ikica canonical 100-tree GBT (`gbt_canonical100`); and frozen same-capacity cumulative+waiting+executed 70-feature GBT (`gbt_combined100`). All model inputs use simulated observed bids and asks only, never private values.
 - Under no-feedback mode, the 70-feature model's executed block is always empty. That is a distribution shift, not evidence that the block is intrinsically worse.
 
 ## Results from COMPLETED runs
@@ -64,7 +64,7 @@ When total shading is reduced to 4%, markets trade at every common weight and ne
 
 ## Reproduce
 
-Place this add-on under `ML_sim/sim/common_value_shading/`, with Hamza's `sim_market.py` in the parent `ML_sim/sim/` directory. The code also supports a standalone layout with Hamza's repository at `sim/ML_sim-main/`. It **does not modify Hamza's simulator**.
+This add-on works with the shared simulator `sim/sim_market.py` of this repository (see `shading/README.md` for how it is run). It **does not modify the simulator**.
 
 The three source-trained `.cbm` checkpoint files are supplied under `prior/` in this package. They are trained exclusively on the original Ikica dataset. Extract the authors' `Data.csv` from their original repository, and run:
 
@@ -74,14 +74,14 @@ python run_common_shading.py --markets 24 --offers 36 --total-shading 0.40
 python run_common_shading.py --markets 24 --offers 36 --total-shading 0.04
 ```
 
-Dependencies: `numpy`, `pandas`, `catboost`, `matplotlib` and `scipy` if required by Hamza's simulator. Hamza's simulator imports `data_helpers.comp_equilibrium` from the original authors' repository, so have the original repository importable on `PYTHONPATH` (or copy its `data_helpers` alongside Hamza's simulator). **Do not put proprietary or private data or Git credentials in the committed outputs.**
+Dependencies: `numpy`, `pandas`, `catboost`, `matplotlib` and `scipy` if required by the simulator. The simulator imports `data_helpers.comp_equilibrium` from the original authors' repository, so have the original repository importable on `PYTHONPATH` (or copy its `data_helpers` alongside the simulator). **Do not put proprietary or private data or Git credentials in the committed outputs.**
 
 ## Limitations
 
-1. The shared reference `V` does not imply truly identical realized payoffs, informed beliefs or resale; participants retain private offsets and do not learn an underlying stochastic state. It therefore approximates Nax's `v=V+u` dial but is **not** a faithful Kalshi/crypto simulator.
+1. The shared reference `V` does not imply truly identical realized payoffs, informed beliefs or resale; participants retain private offsets and do not learn an underlying stochastic state. It therefore approximates the supervisor's `v=V+u` dial but is **not** a faithful Kalshi/crypto simulator.
 2. The total shading is a fraction of each participant's private value/cost, not a fixed absolute price distance. Feedback changes which trader orders appear in the observed stream.
 3. 24 paired draws reuse profiles from the authors' laboratory training distribution. Results are controlled mechanism tests, **not independent generalization**.
 4. The exact resting midpoint is only available where both sides of the active book exist and should be scored on the *same matched subset* as ML estimates; `resting_mid` column is `NaN` otherwise.
 5. The interval midpoint chosen as CEP can conceal multiplicity of market-clearing prices. Report `ce_interval_width` and equilibrium quantity alongside price metrics.
 6. There is an intentional difference between `waiting` (last quote not known executed) and truly resting orders because replaced orders are not removed from the quote proxy.
-7. A private-value game with concentrated private offsets is conceptually different from the common-value markets Nax discusses. This is an isolated sensitivity test, not direct causal evidence about cryptocurrency price formation.
+7. A private-value game with concentrated private offsets is conceptually different from the common-value markets the supervisor discusses. This is an isolated sensitivity test, not direct causal evidence about cryptocurrency price formation.

@@ -18,7 +18,7 @@ python reproduce.py --run --slow --only omie_followup
 
 The verification wrapper compares regenerated numerical results against the saved reference artifacts without overwriting them.
 
-See the [complete reproduction guide](../docs/REPRODUCE_CHEMA.md) for external data acquisition, dependency versions, full reconstruction commands and limitations.
+See the [complete reproduction guide](../docs/REPRODUCE_ELECTRICITY_SHADING.md) for external data acquisition, dependency versions, full reconstruction commands and limitations.
 
 
 **Run:** 2 December 2026. **Status:** completed real-market inference and diagnostics. **Not an accuracy test:** the field data contain no hidden private valuations / true competitive equilibrium prices.
@@ -127,7 +127,7 @@ For the four prior pilot contracts, **860** regular five-minute timestamps match
 
 ## Reproduce the original stage-aware experiment
 
-Run the following commands from the repository root after installing the shared dependencies and preparing the original authors' repository and OMIE archives as described in the [complete reproduction guide](../docs/REPRODUCE_CHEMA.md).
+Run the following commands from the repository root after installing the shared dependencies and preparing the original authors' repository and OMIE archives as described in the [complete reproduction guide](../docs/REPRODUCE_ELECTRICITY_SHADING.md).
 
 ```bash
 python electricity/scripts/run_stage_transfer.py \

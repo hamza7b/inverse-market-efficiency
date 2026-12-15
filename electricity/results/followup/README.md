@@ -1,4 +1,4 @@
-# OMIE follow-up — Nax's December feedback
+# OMIE follow-up — December feedback of the supervisor
 
 Run from the repository root:
 

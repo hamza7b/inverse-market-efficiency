@@ -35,11 +35,12 @@ To browse the results without running anything, open [`report_tables.ipynb`](rep
 | `sim/` | Section III | simulated double auction with a known answer key; scenarios, seeds, hidden-book experiment |
 | `lab/` | Sections II-B, II-C, VI-B, App. C | waiting vs executed orders, Lin et al. transfer, deal cutoffs, price intervals |
 | `kalshi/` | Section V, App. A | recorder, minute-by-minute scoring, option value, models on recorded books, robustness, costs |
-| `electricity/` | Sections II-B to II-E, App. B | OMIE intraday electricity *(to be added)* |
-| `shading/` | Sections II-B, II-E, III-D, App. D | controlled shading experiments and learning on simulated markets *(to be added)* |
+| `electricity/` | Sections II-B to II-E, App. B | OMIE intraday electricity: stage transfer of the lab models, evaluation against late transaction prices, chronological tests, robustness checks; see `electricity/README.md` |
+| `shading/` | Sections II-B, II-E, III-D, App. D | controlled shading experiments, training on heterogeneous simulated markets, feature ablation, frozen-model validation; see `shading/README.md` |
 | `enriched/` | Sections II-A, VI-A, VI-C | enriched features, GRU, baseline reproduction *(to be added)* |
 | `polymarket/` | not in the report | first exploration of Polymarket books; see `polymarket/README.md` for why it was dropped |
-| `docs/` | | `NOTES.md`: decisions, things tried and dropped, known limitations |
+| `report_evidence/` | App. D, III-D, VI-A, OMIE tables | result tables of the electricity and shading parts, with scripts that rebuild and verify them |
+| `docs/` | | `NOTES.md`: decisions, things tried and dropped, known limitations; `REPRODUCE_ELECTRICITY_SHADING.md`: setup and data for the electricity and shading parts |
 
 ## Report tables
 

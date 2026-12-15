@@ -1,6 +1,6 @@
 # Fixed-total buyer/seller shading experiment — 8 December 2026
 
-Companion to Hamza's original `ML_sim-main` simulator (unchanged). The aim is to test whether **buyer–seller shading asymmetry**, rather than the *total amount of shading*, explains the reversed sign of `CEP − revealed midpoint` observed between the Ikica and Lin lab data. The second experiment compares original CatBoost, a same-capacity 100-tree control, a separated waiting/executed feature model, the revealed midpoint, and the *true* simulator-resting midpoint.
+Companion to the shared simulator `sim/sim_market.py` (unchanged). The aim is to test whether **buyer–seller shading asymmetry**, rather than the *total amount of shading*, explains the reversed sign of `CEP − revealed midpoint` observed between the Ikica and Lin lab data. The second experiment compares original CatBoost, a same-capacity 100-tree control, a separated waiting/executed feature model, the revealed midpoint, and the *true* simulator-resting midpoint.
 
 ## Design
 
@@ -8,7 +8,7 @@ Companion to Hamza's original `ML_sim-main` simulator (unchanged). The aim is to
 - Seven fixed-total shading combinations: `(buyer, seller)` fractions `(0.05,0.35)`, `(0.10,0.30)`, `(0.15,0.25)`, `(0.20,0.20)`, `(0.25,0.15)`, `(0.30,0.10)`, `(0.35,0.05)`. Thus buyer + seller shading is **40% throughout**. Within each quote, a pre-drawn multiplier `Uniform(0.8,1.2)` is unchanged across treatments.
 - The **underlying buyer values, seller costs, quote times, potential trader IDs and per-offer random multipliers are paired across scenarios**. These determine a fixed true CEP for each market. No scenarios change market fundamentals or re-fit predictors.
 - `feedback=False`: observe the full fixed planned stream, no executions (pure change in prices).
-- `feedback=True`: pass orders through Hamza's `Round.post`, matching and trader exit; quote opportunities remain fixed but some become ineligible after a trade. This mode allows market activity to respond endogenously to shading.
+- `feedback=True`: pass orders through the simulator's `Round.post`, matching and trader exit; quote opportunities remain fixed but some become ineligible after a trade. This mode allows market activity to respond endogenously to shading.
 - Evaluate at every *planned* quote time after each side has submitted at least once. This makes the observation times comparable across treatments, but early pre-trade snapshots are rare in some scenarios.
 - The revealed midpoint is `(highest last-ever buyer bid + lowest last-ever seller ask)/2`; it includes submitted orders that already executed. The true resting midpoint comes directly from simulator `Round.book` and is missing when either side of the live book is empty.
 
@@ -60,7 +60,7 @@ The combined 70-feature model **does not universally dominate**. With execution 
 
 ## Files
 
-- `run_fixed_total.py`: implementation (Hamza's simulator code **not modified**).
+- `run_fixed_total.py`: implementation (the shared simulator code is **not modified**).
 - `feature_ref/run_blocks.py`, `feature_ref/run_visibility_curves.py`, `feature_ref/feather_readonly.py`: source-lab reconstruction, feature definitions, Feather compatibility.
 - `previous/original_full_lab_baseline.cbm`: previously reproduced author-style 3-tree checkpoint.
 - `results/ikica_flexible100_{canonical,combined_plus_blocks}.cbm`: freshly trained comparison checkpoints.
@@ -72,8 +72,8 @@ The combined 70-feature model **does not universally dominate**. With execution 
 
 ## Reproduction
 
-1. Extract Hamza's original private repository to `ML_sim-main/` alongside `run_fixed_total.py`; do not modify Hamza's source files.
-2. Extract the authors' original `inverse_experimental_markets-main.zip` to **both** `ML_sim-main/inverse_experimental_markets-main/` and `feature_ref/repo/inverse_experimental_markets-main/`. The experiment requires in particular the authors' original `data/Data.csv`, `data/preprocessed/original_df.ft`, `data/preprocessed/time_aggregate_dataset.ft`, and `data_helpers/comp_equilibrium.py`. This package does not redistribute the original paper's data or Hamza's private simulator.
+1. Use the shared simulator in `sim/` of this repository; do not modify its source files.
+2. Extract the authors' original `inverse_experimental_markets-main.zip` to **both** `ML_sim-main/inverse_experimental_markets-main/` and `feature_ref/repo/inverse_experimental_markets-main/`. The experiment requires in particular the authors' original `data/Data.csv`, `data/preprocessed/original_df.ft`, `data/preprocessed/time_aggregate_dataset.ft`, and `data_helpers/comp_equilibrium.py`. This package does not redistribute the original paper's data or the shared simulator.
 3. Install `numpy pandas scipy catboost matplotlib lz4` (the Feather helper works for the exact author cache files tested here; it is not a general Feather implementation).
 4. Run `python run_fixed_total.py --seeds 6 --games 8 --offers 45` from the package directory. It reads the source lab, trains two 100-tree models, runs paired shading scenarios, writes metrics and figures to `results/`.
 
