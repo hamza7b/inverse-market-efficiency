@@ -1,0 +1,21 @@
+{
+  "target": "late_30m_spain_involved_vwap",
+  "checkpoints": [
+    "legacy_open_5m",
+    "open_5m",
+    "rem_30m"
+  ],
+  "train": "delivery dates Dec 1\u201315",
+  "test": "delivery dates Dec 16\u201331",
+  "online": "Only gate_closure strictly earlier than prediction timestamp; assumes trades available immediately at closure. No model selection on holdout. Sequential estimators update with earlier test labels once available.",
+  "features": [
+    "best_gap",
+    "da_gap",
+    "median_spread",
+    "paper_scale",
+    "imbalance",
+    "hour_sin",
+    "hour_cos"
+  ],
+  "notes": "Fixed exploratory settings; 3 observed delivery days, half-life 4 calendar days, Ridge alpha 20, shrinkage 0.5. Day-ahead availability assumed, publication timestamps not verified. Cumulative submissions. Same-sample core comparison; last-trade subset separate. Eight test days; exploratory paired day-bootstrap. Not independent validation after inspecting this month."
+}

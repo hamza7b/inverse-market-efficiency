@@ -1,0 +1,21 @@
+seed 1 / 6
+seed 2 / 6
+seed 3 / 6
+seed 4 / 6
+seed 5 / 6
+seed 6 / 6
+ feedback    scenario  markets  mean_mid_bias  median_mid_bias  median_mid_ape  median_model_ape  mean_trades  mean_n_quotes  buyer_shading  seller_shading  delta_shading
+    False   buyer_mod       48          9.943           13.000           0.136             0.090        0.000         14.146          0.250           0.100          0.150
+    False  buyer_more       48         18.391           21.750           0.204             0.149        0.000         14.146          0.350           0.050          0.300
+    False  seller_mod       48         -5.682           -3.250           0.063             0.124        0.000         14.146          0.100           0.250         -0.150
+    False seller_more       48        -12.490          -11.000           0.122             0.197        0.000         14.146          0.050           0.350         -0.300
+    False    sym_high       48          6.635            9.000           0.106             0.065        0.000         14.146          0.300           0.300          0.000
+    False     sym_low       48         -0.568            2.250           0.070             0.086        0.000         14.146          0.100           0.100          0.000
+     True   buyer_mod       48          9.490           14.000           0.135             0.088        4.062         14.146          0.250           0.100          0.150
+     True  buyer_more       48         17.891           22.000           0.206             0.140        3.354         14.146          0.350           0.050          0.300
+     True  seller_mod       48         -7.370           -3.750           0.077             0.111        4.625         14.146          0.100           0.250         -0.150
+     True seller_more       48        -13.557          -11.250           0.127             0.196        4.396         14.146          0.050           0.350         -0.300
+     True    sym_high       48          5.672            8.250           0.112             0.067        2.125         14.146          0.300           0.300          0.000
+     True     sym_low       48         -1.938            2.000           0.076             0.079        5.375         14.146          0.100           0.100          0.000
+paired buyer_more minus seller_more midpoint residual feedback False n 48 mean 30.880208333333332 median 31.5 share_positive 1.0
+paired buyer_more minus seller_more midpoint residual feedback True n 48 mean 31.447916666666668 median 31.5 share_positive 1.0

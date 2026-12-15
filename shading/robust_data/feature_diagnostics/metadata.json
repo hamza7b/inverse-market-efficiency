@@ -1,0 +1,6 @@
+{
+  "canonical": "C:\\Users\\chema\\ML_Project2\\ML_sim\\sim\\robust_data\\learning_v1\\test_predictions.csv.gz",
+  "rich": "C:\\Users\\chema\\ML_Project2\\ML_sim\\sim\\robust_data\\learning_v2_rich\\test_predictions.csv.gz",
+  "bootstrap": 2000,
+  "scope": "Exploratory paired comparison on same held-out profiles. Post-trade subset is conditional on trading; no causal pre/post comparison."
+}

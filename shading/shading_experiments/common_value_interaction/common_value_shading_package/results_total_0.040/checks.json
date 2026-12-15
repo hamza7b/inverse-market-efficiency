@@ -1,0 +1,28 @@
+{
+  "n_base_markets": 24,
+  "offers": 36,
+  "common_weights": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    0.95
+  ],
+  "shade_levels": [
+    0.005,
+    0.0125,
+    0.02,
+    0.0275,
+    0.035
+  ],
+  "u_sd": 5,
+  "total_shading": 0.04,
+  "source_profile": "Ikica lab, one draw per market (profile reused across interventions)",
+  "common_values": "v_i(lam) = center + (1-lam)*(original_i-center) + lam*u_i, u_i fixed Normal(0,5)",
+  "note": "This is shared reference-value concentration, NOT a dynamic common-value learning model; no private informational signals.",
+  "equilibrium": "recomputed per common weight; when q=0 label uses midpoint of no-trade equilibrium interval, not a unique market-clearing price",
+  "models": "frozen pretrained from Ikica; not retrained or recalibrated",
+  "feedback": "Hamza simulator with trade matching and active trader exit vs fixed quote stream",
+  "snapshots": 41200,
+  "elapsed_sec": 14.73
+}

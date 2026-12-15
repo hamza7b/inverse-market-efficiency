@@ -27,3 +27,20 @@ kalshi_recordings*.zip
 !kalshi/results/models_eval/panel_features.parquet
 !lab/results/cv_pred_running.ft
 !lab/results/cv_pred_live.ft
+
+# Electricity and shading experiments
+.venv/
+*.py[cod]
+/electricity/data/*.zip
+/electricity/*.zip
+/electricity/raw_data/*.zip
+/electricity/results/tmp/
+/electricity/results/*_repro/
+/shading/robust_data/grid/batches/
+/shading/robust_data/*_smoke/
+/shading/robust_data/*_repro/
+/report_evidence_repro/
+
+# External datasets (including local directory junctions)
+/electricity/data/
+/shading/robust_data/grid/batches/

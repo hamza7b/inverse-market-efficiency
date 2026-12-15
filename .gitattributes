@@ -1,0 +1,9 @@
+
+# Preserve historical hashed shading inputs
+shading/shading_experiments/common_value_interaction/common_value_shading_package/source_lab_data.csv -text
+shading/shading_experiments/common_value_interaction/common_value_shading_package/run_common_shading.py -text
+shading/feature_export.py -text
+shading/shading_experiments/common_value_interaction/run_grid.py -text
+shading/shading_experiments/common_value_interaction/common_value_shading_package/prior/previous/original_full_lab_baseline.cbm -text
+shading/shading_experiments/common_value_interaction/common_value_shading_package/prior/results/ikica_flexible100_canonical.cbm -text
+shading/shading_experiments/common_value_interaction/common_value_shading_package/prior/results/ikica_flexible100_combined_plus_blocks.cbm -text

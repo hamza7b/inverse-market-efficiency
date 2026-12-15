@@ -1,0 +1,2 @@
+checkpoint,n_train,n_test,train_days,test_days,constant,beta,beta_paper_scale,train_gap_eur,test_gap_eur
+legacy_open_5m,52,48,10,8,-4.614651079431658,-0.1417676959651926,-0.8696543451677127,-4.614651079431658,3.479699966906157
