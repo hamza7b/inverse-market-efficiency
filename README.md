@@ -4,6 +4,25 @@ Code and data of the CS-433 Machine Learning project (EPFL, Fall 2026, ML4Scienc
 
 Asikis and Nax ([arXiv:2604.18130](https://arxiv.org/abs/2604.18130)) train models on order-book snapshots of laboratory double auctions (Ikica et al., 2023) to estimate the competitive equilibrium price and allocative efficiency. We ask what the lab-trained price model learns and whether it transfers: to a second laboratory dataset (Lin et al., 2020), to a simulated double auction where the true values are known, to the Spanish intraday electricity market (OMIE) and to Kalshi prediction markets.
 
+**Section and table numbers.** The numbers in this README (sections, tables, appendices) refer to the extended version of the report. The submitted 4-page report covers the same results under other numbers:
+
+| extended report | submitted report |
+|---|---|
+| II-A (what the model is), Figure 1 | III, Figure 1 |
+| II-B (sign of the correction), Tables I, II | IV, Tables I, II |
+| II-C (failure to transfer) | V |
+| II-D, II-E (what transfers, when a correction helps), Tables III, IV, VI | VI, Table III |
+| III-A to III-C (simulator), Tables VII to IX | Appendix B, Tables V to VII |
+| III-D, VI-A (heterogeneous training, enriched features) | VIII |
+| IV (limits of the efficiency target) | VIII (Limits) |
+| V (Kalshi), Table XV | VII, Table IV |
+| VI-C (GRU) | VIII |
+| App. A-A to A-C (robustness), Tables XVII to XX | Appendix D, Tables X to XIII |
+| App. A-D (shading grid and dial), Tables XXI, XXII | Appendix C, Tables VIII, IX |
+| App. A-E (cross-validation design) | Appendix E |
+
+Parts of the extended report that are not in the submitted one (for example Kalshi Tables XIII, XIV, XVI, the hidden-book Table X and the interval results of VI-B) are still produced by the steps listed below.
+
 ## Reproducing the results
 
 ```bash
