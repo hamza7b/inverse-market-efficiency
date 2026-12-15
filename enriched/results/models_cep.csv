@@ -1,0 +1,8 @@
+Model,Overall,"R1, 0 deals","R1, >=1 deals","R2-4, 0 deals","R2-4, >=1 deals",Δ vs Paper GBT,Δ vs Canon GBT,Split-0 Held-Out
+"Linear-Ridge (Rich 70, Tuned)",6.79,25.21,8.78,16.87,5.37,1.23,1.25,5.39
+"GBT (Paper Baseline, 31)",5.56,13.49,6.79,8.53,4.79,0.0,0.02,5.23
+"GBT (Canonical Only, 22)",5.54,14.94,6.98,8.55,4.7,-0.02,0.0,5.35
+"GBT (Separate: Wait+Exec, 48)",5.15,13.5,6.01,8.99,4.41,-0.41,-0.39,4.75
+"GBT (Rich 70, Tuned)",5.12,13.91,5.89,8.95,4.41,-0.44,-0.42,4.97
+"GRU (Canonical Only, 22, Tuned)",5.62,17.07,7.09,9.75,4.84,0.06,0.08,5.55
+"GRU (Rich 70, Tuned)",5.39,17.58,6.6,9.57,4.61,-0.17,-0.15,4.91

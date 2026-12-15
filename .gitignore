@@ -40,6 +40,7 @@ kalshi_recordings*.zip
 /shading/robust_data/*_smoke/
 /shading/robust_data/*_repro/
 /report_evidence_repro/
+/enriched/cache/
 
 # External datasets (including local directory junctions)
 /electricity/data/

@@ -37,7 +37,7 @@ To browse the results without running anything, open [`report_tables.ipynb`](rep
 | `kalshi/` | Section V, App. A | recorder, minute-by-minute scoring, option value, models on recorded books, robustness, costs |
 | `electricity/` | Sections II-B to II-E, App. B | OMIE intraday electricity: stage transfer of the lab models, evaluation against late transaction prices, chronological tests, robustness checks; see `electricity/README.md` |
 | `shading/` | Sections II-B, II-E, III-D, App. D | controlled shading experiments, training on heterogeneous simulated markets, feature ablation, frozen-model validation; see `shading/README.md` |
-| `enriched/` | Sections II-A, VI-A, VI-C | enriched features, GRU, baseline reproduction *(to be added)* |
+| `enriched/` | Sections II-A, VI-A, VI-C, VIII | baseline reproduction, Figure 1 collapse check, 70-feature GBT & Causal GRU, paired 89-game Wilcoxon tests, LOBO ablation |
 | `polymarket/` | not in the report | first exploration of Polymarket books; see `polymarket/README.md` for why it was dropped |
 | `report_evidence/` | App. D, III-D, VI-A, OMIE tables | result tables of the electricity and shading parts, with scripts that rebuild and verify them |
 | `docs/` | | `NOTES.md`: decisions, things tried and dropped, known limitations; `REPRODUCE_ELECTRICITY_SHADING.md`: setup and data for the electricity and shading parts |
@@ -57,6 +57,9 @@ To browse the results without running anything, open [`report_tables.ipynb`](rep
 | Table XVI | `kalshi/costs` | `kalshi/results/models_eval/costs_*.csv` |
 | Table XVII | `kalshi/depth`, `kalshi/robust`, `kalshi/day_resample` | `kalshi/results/depth/`, `kalshi/results/robust/` |
 | Section VI-B | `lab/cep_intervals` | `lab/results/intervals/` |
+| Section II-A (Figure 1) | `enriched/paper_gbt_collapse` | `enriched/results/fig_paper_gbt_collapse.png`, `paper_gbt_collapse.json` |
+| Sections VI-A, VI-C | `enriched/baselines` | `enriched/results/baselines_{cep,ae}.csv` |
+| Sections VI-A, VI-C, VIII | `enriched/models_and_ablation` | `enriched/results/models_{cep,ae}.csv`, `significance_{cep,ae}.csv`, `lobo_ablation.csv`, `fig0..4*.png` |
 
 ## Data
 

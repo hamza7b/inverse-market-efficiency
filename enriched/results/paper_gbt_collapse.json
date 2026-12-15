@@ -1,0 +1,10 @@
+{
+  "n_oos_snapshots": 15130,
+  "c0_mean": 0.4448,
+  "c0_std": 0.0624,
+  "ape_paper_3tree_pct": 5.93,
+  "ape_const_rule_pct": 5.96,
+  "ape_raw_median_pct": 8.39,
+  "per_split_r2_mean": 0.999942,
+  "per_split_median_abs_diff": 0.07
+}

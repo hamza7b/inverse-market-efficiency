@@ -1,0 +1,7 @@
+{
+  "raw_rows": 86386,
+  "clean_rows": 86381,
+  "snapshot_rows": 54607,
+  "static_subset_rows": 21966,
+  "canonical_max_abs_diff": 8.731149137020111e-11
+}

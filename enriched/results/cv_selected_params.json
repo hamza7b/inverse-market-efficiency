@@ -1,0 +1,30 @@
+{
+  "cv_timings_sec": {
+    "ridge": 2.95,
+    "gbt": 46.23,
+    "gru": 163.77
+  },
+  "ridge_alphas": {
+    "cep": 10000.0,
+    "ae": 100.0
+  },
+  "gbt_cep": {
+    "max_depth": 2,
+    "l2_regularization": 10.0,
+    "learning_rate": 0.05,
+    "max_iter": 150
+  },
+  "gbt_ae": {
+    "max_depth": 6,
+    "l2_regularization": 1.0,
+    "learning_rate": 0.02,
+    "max_iter": 150
+  },
+  "gru": {
+    "hidden_dim": 64,
+    "epochs": 40,
+    "lr": 0.01,
+    "weight_decay": 0.01,
+    "dropout": 0.2
+  }
+}
