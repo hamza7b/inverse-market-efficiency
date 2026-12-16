@@ -21,25 +21,31 @@ TARGETS = [(w,t,f'late_{w}m_spain_involved_{t}') for w in WINDOWS for t in ('vwa
 Q = np.linspace(0,1,11)
 
 def load_model(name):
+    """Load a CatBoost model from electricity/models."""
     m = CatBoostRegressor(); m.load_model(str(ROOT/'models'/name)); return m
 
 def lab_predict(model, x):
+    """Apply a price model with the paper's row normalisation."""
     center = np.median(x,axis=1)
     scale = np.quantile(x,.65,axis=1)-np.quantile(x,.35,axis=1)
     scale = np.where(scale>1e-10,scale,1.)
     return center+scale*model.predict((x-center[:,None])/scale[:,None],thread_count=2)
 
 def read_day(z,kind,day,cols):
+    """Read one day's order or trade file from the OMIE archive."""
     return pd.read_csv(z.open(f'{kind}_{day}.1'),sep=';',skiprows=2,encoding='latin-1',dtype=str,usecols=cols)
 
 def num(s):
+    """Parse Spanish-format numbers."""
     return pd.to_numeric(s.str.replace('.','',regex=False).str.replace(',','.',regex=False),errors='coerce')
 
 def safe_wilcoxon(d):
+    """Wilcoxon p-value, 1 if there is nothing to test."""
     return float(wilcoxon(d).pvalue) if len(d) and np.any(d!=0) else 1.0
 
 def cluster_interval(d,days,seed=20261212,B=5000):
     # Paired bootstrap of delivery days; keep all contracts within sampled days.
+    """95% paired bootstrap interval of the median, resampling delivery days."""
     rng=np.random.default_rng(seed); days=np.asarray(days); d=np.asarray(d)
     groups=[d[days==k] for k in np.unique(days)]
     if len(groups)<2: return (np.nan,np.nan)
@@ -47,6 +53,7 @@ def cluster_interval(d,days,seed=20261212,B=5000):
     return tuple(np.quantile(v,[.025,.975]))
 
 def build(models):
+    """Assemble features, references and predictions for every contract and checkpoint."""
     results=ROOT/'results'
     audit=pd.read_csv(results/'market_audit.csv',parse_dates=['first_observed_order','first_reported_spain_involved_trade'])
     late=pd.read_csv(results/'omie_late_intraday_matched.csv',parse_dates=['delivery_start_cet','gate_closure_cet'])
@@ -103,6 +110,7 @@ def build(models):
     return d,pd.DataFrame(diagnostics)
 
 def verify_legacy(d,model):
+    """Check that rebuilt features and predictions match the earlier saved results."""
     old=pd.read_csv(ROOT/'results/omie_stageaware_all_snapshots.csv',parse_dates=['timestamp'])
     x=old[FEATURES].to_numpy(); err=np.max(np.abs(lab_predict(model,x)-old.cep_original_eur_per_mwh))
     assert err<1e-7,err
@@ -115,6 +123,7 @@ def verify_legacy(d,model):
     return float(err)
 
 def robustness(d):
+    """Errors for every checkpoint, reference window and scope."""
     rows=[]
     for check,g in d.groupby('checkpoint'):
         for w,typ,y in TARGETS:
@@ -128,12 +137,14 @@ def robustness(d):
     return pd.DataFrame(rows)
 
 def weighted_median(x,w):
+    """Median of x with weights w."""
     order=np.argsort(x); x=np.asarray(x)[order]; w=np.asarray(w)[order]
     return float(x[np.searchsorted(np.cumsum(w),w.sum()/2)])
 
 def learn(d):
     # Fit independently at each checkpoint; no hyperparameter tuning on December 16–31.
     # Primary comparison at legacy_open_5m, exact open_5m is sensitivity.
+    """Fit corrections on the first half of December and test on the second."""
     y='late_30m_spain_involved_vwap'; summaries=[]; predictions=[]; coefficients=[]
     for check in ['legacy_open_5m','open_5m','open_1m','open_15m','open_60m','rem_30m']:
         z=d[d.checkpoint.eq(check)&d.future_30m].dropna(subset=[y,'median_mid','lab_gbt','median_spread']).copy()
@@ -164,6 +175,7 @@ def learn(d):
     return pd.DataFrame(summaries),pd.concat(predictions,ignore_index=True),pd.DataFrame(coefficients)
 
 def main():
+    """Run the follow-up analyses and save tables and metadata."""
     p=argparse.ArgumentParser(); p.add_argument('--out',type=Path,default=ROOT/'results/followup'); a=p.parse_args(); a.out.mkdir(parents=True,exist_ok=True)
     models=[load_model(n) for n in ('original_full_lab_baseline.cbm','early_clean_lab.cbm','early_augmented_lab.cbm')]
     d,diagnostics=build(models); err=verify_legacy(d,models[0]); rob=robustness(d); scores,pred,coefs=learn(d)

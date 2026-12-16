@@ -8,6 +8,7 @@ import pandas as pd
 
 def cluster_interval(d, days, seed=20261212, B=5000):
     # Same bootstrap implementation and defaults as omie_followup.py.
+    """95% bootstrap interval of the median, resampling delivery days."""
     rng = np.random.default_rng(seed)
     days, d = np.asarray(days), np.asarray(d)
     groups = [d[days == k] for k in np.unique(days)]
@@ -20,6 +21,7 @@ def cluster_interval(d, days, seed=20261212, B=5000):
 
 
 def main():
+    """Print paired advantages of the simple estimators with intervals."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoints", type=Path, default=Path(__file__).resolve().parents[1] / "results/followup/checkpoints.csv")
     args = parser.parse_args()

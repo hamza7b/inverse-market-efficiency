@@ -48,6 +48,7 @@ from feather_readonly import read_feather
 pd.read_feather=read_feather
 _origquery=pd.DataFrame.query
 def query_compat(self,expr,*a,**kw):
+ """DataFrame.query with the python engine, for the paper's loading code."""
  kw.setdefault('engine','python');kw['level']=kw.get('level',0)+1
  return _origquery(self,expr,*a,**kw)
 pd.DataFrame.query=query_compat
@@ -66,10 +67,12 @@ for d,h in sorted(planned):
  selected[dt.strftime('%Y%m%d')].add(contract)
 
 def read_archive_day(z,kind,day):
+ """Read one day's file from an OMIE archive."""
  df=pd.read_csv(z.open(f'{kind}_{day}.1'),sep=';',skiprows=2,encoding='latin-1',dtype=str,low_memory=False)
  return df.loc[:,~df.columns.str.startswith('Unnamed')].dropna(subset=['Contrato']).copy()
 
 def conv_num(series):
+ """Parse Spanish-format numbers."""
  return pd.to_numeric(series.astype('string').str.replace('.','',regex=False).str.replace(',','.',regex=False),errors='coerce')
 
 lab=author.load_ikica();fc=author.feature_cols(lab);assert len(fc)==22
@@ -77,6 +80,7 @@ X=lab[fc].to_numpy(float); y=lab.ce_round.to_numpy(float)
 early=lab.n_unique_deals_round.eq(0).to_numpy(); n_early=int(early.sum())
 
 def fit(x,labels):
+ """Fit the small quantile CatBoost price model."""
  xn,med,sca=normalize_feats(x,author.MIN_Q,author.MAX_Q)
  yn=normalize_other(labels[:,None],med,sca).ravel()
  model=cb.CatBoostRegressor(iterations=3,depth=3,learning_rate=.01,max_leaves=10,
@@ -85,6 +89,7 @@ def fit(x,labels):
  return model
 
 def predict(model,x):
+ """Predict prices and return them with the normalised features."""
  xn,med,sca=normalize_feats(x,author.MIN_Q,author.MAX_Q)
  pred=model.predict(xn)
  return denormalize_feats(np.asarray(pred).reshape(-1,1),med,sca).ravel(),xn
@@ -103,6 +108,7 @@ tgs=lab.groupby(['treatment','game','round'],sort=False).indices
 snap_time=lab.time.to_numpy()
 
 def reconstruct(rate,seed):
+ """Order-book quantiles with a share of traders hidden."""
  rng=np.random.default_rng(seed);out=np.zeros_like(X)
  for key,inds in tgs.items():
   ts,ids,p,buy=rgs[key];uniq=np.unique(ids)

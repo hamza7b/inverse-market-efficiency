@@ -20,17 +20,11 @@ import numpy as np
 import pandas as pd
 
 import lin_eval as le
-from data_helpers.preprocessors.scalers import denormalize_feats, normalize_feats
 from live_features import build
+from sim_support import ape, predict, prep  # re-exported for the other lab scripts
 
 OUT = Path("lab/results")
 N_FOLDS = 5
-
-
-def prep(d):
-    """Keep static treatments, rounds 1 to 5 and the first 120 seconds."""
-    d = d[~d["treatment"].isin(le.DYNAMIC_TREATMENTS)]
-    return d.query("round <= 5 and time <= 120").reset_index(drop=True)
 
 
 def fold_ids(d, k=N_FOLDS, seed=0):
@@ -38,31 +32,6 @@ def fold_ids(d, k=N_FOLDS, seed=0):
     markets = d[["treatment", "game"]].drop_duplicates().sample(frac=1, random_state=seed)
     markets["fold"] = np.arange(len(markets)) % k
     return d.merge(markets, on=["treatment", "game"], how="left")["fold"].to_numpy()
-
-
-def predict(te, feats, models):
-    """Apply the four fitted lab models; returns efficiency and price predictions per row."""
-    rlm_per_round, cemh_per_nd, gbt_cep, gbt_ae = models
-    Xn, med, iqr = normalize_feats(te[feats].to_numpy(float), le.MIN_Q, le.MAX_Q)
-    p = pd.DataFrame(index=te.index)
-    p["ae_ob_rlm"] = np.nan
-    for rd, mdl in rlm_per_round.items():
-        sel = (te["round"] == rd).to_numpy()
-        if sel.any():
-            p.loc[sel, "ae_ob_rlm"] = np.clip(mdl.predict(pd.DataFrame(Xn[sel], columns=feats)).to_numpy(), 0, 1)
-    p["ae_gbt"] = np.clip(gbt_ae.predict(Xn), 0, 1)
-    p["cep_gbt"] = denormalize_feats(gbt_cep.predict(Xn)[:, None], med, iqr).squeeze()
-    p["cep_cemh"] = np.nan
-    for nd, mdl in cemh_per_nd.items():
-        sel = (te["n_unique_deals_round"] == nd).to_numpy() & te["realized_price"].notna().to_numpy()
-        if sel.any():
-            p.loc[sel, "cep_cemh"] = mdl.predict(te.loc[sel, ["realized_price"]]).to_numpy()
-    return p
-
-
-def ape(pred, tgt):
-    """Absolute percentage error as a fraction; NaN where the target is not positive."""
-    return np.where(tgt > 0, np.abs(pred - tgt) / tgt, np.nan)
 
 
 def buckets(df, col):

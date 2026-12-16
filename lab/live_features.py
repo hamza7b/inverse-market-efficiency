@@ -20,74 +20,10 @@ Output is cached in live_features_cache/.
 
 Run:  PYTHONPATH=inverse_experimental_markets-main ~/venvs/inverse-markets/bin/python live_features.py
 """
-from pathlib import Path
-
 import numpy as np
-import pandas as pd
 
-from polymarket_converter import BUY_COLS, SELL_COLS, QUANTS
-
-REPO = Path("inverse_experimental_markets-main")
-PREP = REPO / "data" / "preprocessed"
-CACHE = Path("live_features_cache")
-KEYS = ["treatment", "game", "round"]
-
-
-def _quants(values):
-    """Decile features of a list of quotes; zeros if the list is empty, as in the paper."""
-    if len(values) == 0:
-        return np.zeros(len(QUANTS))  # same fallback as calc_quantile_feats
-    return np.quantile(values, QUANTS)
-
-
-def recompute(orders, tad, kind):
-    """22 features for each (treatment, game, round, time) row of tad."""
-    # As the repo does: within one second, keep each trader's last record.
-    latest = orders.groupby(KEYS + ["time", "id"], sort=False).last().reset_index()
-    trade_t = (orders.dropna(subset=["match_time"])
-               .groupby(KEYS + ["id"])["match_time"].min())
-    feats = np.zeros((len(tad), 22))
-    tad_idx = tad.reset_index(drop=True).groupby(KEYS).indices
-    for key, g in latest.groupby(KEYS, sort=False):
-        if key not in tad_idx:
-            continue
-        rows = tad_idx[key]
-        times = tad["time"].to_numpy()[rows]
-        g = g.sort_values("time", kind="stable")
-        o_t, o_id = g["time"].to_numpy(), g["id"].to_numpy()
-        o_side, o_bid = g["side"].to_numpy(), g["bid"].to_numpy(float)
-        traded = trade_t.get(key, pd.Series(dtype=float))
-        book = {}  # id -> (side, bid)
-        j = 0
-        for r, t in sorted(zip(rows, times), key=lambda x: x[1]):
-            while j < len(o_t) and o_t[j] <= t:
-                book[o_id[j]] = (o_side[j], o_bid[j])
-                j += 1
-            ids = [i for i in book if kind == "running" or not (traded.get(i, np.inf) <= t)]
-            b = [book[i][1] for i in ids if book[i][0] == "Buyer"]
-            s = [book[i][1] for i in ids if book[i][0] == "Seller"]
-            feats[r] = np.r_[_quants(b), _quants(s)]
-    return feats
-
-
-def load():
-    """Load the paper's orders and time-aggregated snapshots."""
-    orders = pd.read_feather(PREP / "original_df.ft")
-    tad = pd.read_feather(PREP / "time_aggregate_dataset.ft").reset_index(drop=True)
-    return orders, tad
-
-
-def build(kind):
-    """Snapshot features of the given kind (running or live), cached on disk."""
-    CACHE.mkdir(exist_ok=True)
-    f = CACHE / f"ikica_{kind}.ft"
-    if f.exists():
-        return pd.read_feather(f)
-    orders, tad = load()
-    out = tad.copy()
-    out[BUY_COLS + SELL_COLS] = recompute(orders, tad, kind)
-    out.to_feather(f)
-    return out
+# The feature builder is shared with the simulator; re-exported here for the lab scripts.
+from sim_support import BUY_COLS, SELL_COLS, KEYS, build, load
 
 
 def check():

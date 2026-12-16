@@ -12,6 +12,7 @@ MODELS = ['narrow_direct','narrow_residual','diverse_matched_direct','diverse_ma
 BASE = ['median_mid','revealed_mid','gbt_paper3','gbt_canonical100','gbt_combined100']
 
 def compare(a,b):
+    """Join the 22 and 70 feature runs on the same snapshots and compute their errors."""
     for name,d in [('canonical',a),('rich',b)]:
         if d.duplicated(KEY).any(): raise ValueError(f'Duplicate snapshot keys: {name}')
     d=a.merge(b,on=KEY,suffixes=('_22','_70'),validate='one_to_one',how='outer',indicator=True)
@@ -31,11 +32,13 @@ def compare(a,b):
     return result
 
 def aggregate(d):
+    """Summarise errors per market."""
     metrics=[c for c in d if c.startswith(('ae_','ape_'))]
     spec={c:(c,'median' if c.startswith('ape_') else 'mean') for c in metrics}
     return d.groupby(MARKET+['profile','regime'],as_index=False).agg(snapshots=('phase','size'),**spec)
 
 def ci(diff,profiles,seed,nboot):
+    """95% bootstrap interval of the median difference, resampling source profiles."""
     groups=[diff.loc[idx].to_numpy() for idx in profiles.groupby(profiles).groups.values()]
     if len(groups)<2: return (np.nan,np.nan)
     rng=np.random.default_rng(seed); n=len(groups)
@@ -43,6 +46,7 @@ def ci(diff,profiles,seed,nboot):
     return np.quantile(vals,[.025,.975])
 
 def main():
+    """Paired comparison of the two feature sets; writes tables and metadata."""
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--canonical',type=Path,default=SIM/'robust_data'/'learning_v1'/'test_predictions.csv.gz')
     p.add_argument('--rich',type=Path,default=SIM/'robust_data'/'learning_v2_rich'/'test_predictions.csv.gz')

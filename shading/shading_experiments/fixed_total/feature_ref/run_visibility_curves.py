@@ -27,22 +27,26 @@ FEATURE_PARAMS=dict(iterations=3,depth=3,learning_rate=.01,max_leaves=10,boost_f
 features=[f'running_{s}_bid_quant_{n:02d}' for s in ['buyer','seller'] for n in range(11)]
 
 def normalize(a):
+    """Centre each row by its median and scale by the 35 to 65 percent spread."""
     m=np.median(a,axis=1)
     q=np.quantile(a,[.35,.65],axis=1)
     s=q[1]-q[0];s[s==0]=1.
     return (a-m[:,None])/s[:,None],m,s
 
 def fit(data,target):
+    """Fit CatBoost on normalised features and target."""
     xx,mm,ss=normalize(data)
     mdl=cb.CatBoostRegressor(**FEATURE_PARAMS)
     mdl.fit(xx,(target-mm)/ss,verbose=False)
     return mdl
 
 def predict(model,data):
+    """Predict and undo the normalisation."""
     xx,mm,ss=normalize(data)
     return model.predict(xx)*ss+mm
 
 def load_lab():
+    """Ikica snapshots and raw orders."""
     df=read_feather(REPO/'data/preprocessed/time_aggregate_dataset.ft')
     df=df.loc[~df.treatment.isin(['FullSShift','FullFromBtoS','FullFromStoB']) &
           df['round'].le(5)&df.time.le(120)].reset_index(drop=True)
@@ -57,6 +61,7 @@ def load_lab():
     return df,raw
 
 def load_lin(sample_size=450):
+    """A fixed random sample of Lin markets, snapshots and raw orders."""
     df=read_feather(REPO/'data/results/lin_eval/lin_features.ft')
     mids=np.sort(df.treatment.unique())
     rng=np.random.default_rng(4024)
@@ -74,11 +79,13 @@ def load_lin(sample_size=450):
 
 def by_round(df,raw,which):
     # feature snapshot indices per market/round. In both data sets "game" matches group.
+    """Snapshot indices and time-sorted orders per round."""
     groups=df.groupby(['treatment','game','round'],sort=False).indices
     raw_groups={k:d.sort_values('t_sec',kind='mergesort') for k,d in raw.groupby(['treatment','game','round'],sort=False)}
     return groups,raw_groups
 
 def make_features(df,raw,mode,rate,seed,groups=None,r_groups=None):
+    """Quantile features with a given share of orders or traders hidden."""
     if groups is None: groups,r_groups=by_round(df,raw,'')
     x=np.zeros((len(df),22),dtype=float)
     mid=np.full(len(df),np.nan)
@@ -134,6 +141,7 @@ def make_features(df,raw,mode,rate,seed,groups=None,r_groups=None):
     return arr
 
 def first_execution(df,raw,which):
+    """Flag snapshots taken before the first execution of their round."""
     first=raw.loc[raw.matched_sec.notna()].groupby(['treatment','game','round'],as_index=False).matched_sec.min().rename(columns={'matched_sec':'first_exec'})
     d=df[['treatment','game','round','time']].merge(first,on=['treatment','game','round'],how='left',validate='many_to_one')
     actual_pre=(d.first_exec.isna() | (df.time.to_numpy()<d.first_exec.to_numpy()))
@@ -141,6 +149,7 @@ def first_execution(df,raw,which):
 
 def summarized(df):
     # Means of market-level median errors; also pooled median, same-row comparisons on two-sided books.
+    """Market-level and pooled errors by mask and phase."""
     groupcols=['dataset','missing_mode','mask_rate','phase','visible_share_bin','model']
     ans=[]
     for k,g in df.groupby(groupcols,observed=True,sort=False):
@@ -152,6 +161,7 @@ def summarized(df):
     return pd.DataFrame(ans)
 
 def run():
+    """Run all masking curves and save tables."""
     out_chunks=[];checks=[];meta={}
     for which in ('Ikica','Lin'):
         df,raw=load_lab() if which=='Ikica' else load_lin()

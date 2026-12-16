@@ -28,6 +28,7 @@ CHANNELS = ["trades", "quotes", "book_snapshot_5", "book_snapshot_25", "book_sna
 def download(url, params, api_key, out_path):
     # requests drops the Authorization header when a redirect goes to another host,
     # which matches what curl -L does.
+    """Stream one Telonex file to disk and return its size."""
     with requests.get(url, params=params, headers={"Authorization": f"Bearer {api_key}"},
                       stream=True, timeout=120, allow_redirects=True) as response:
         if response.status_code != 200:
@@ -41,6 +42,7 @@ def download(url, params, api_key, out_path):
 
 
 def inspect(path):
+    """Print rows, columns and time range of a Parquet file."""
     try:
         import pandas as pd
         frame = pd.read_parquet(path)
@@ -61,6 +63,7 @@ def inspect(path):
 
 
 def main():
+    """Command-line entry point of the downloader."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--channel", required=True, choices=CHANNELS)
     parser.add_argument("--date", required=True, help="YYYY-MM-DD")

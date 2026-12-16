@@ -59,6 +59,7 @@ def load_parts():
 
 
 def pythonpath(parts):
+    """PYTHONPATH for the steps: the paper's code and every part folder."""
     dirs = [PAPER, PAPER / "scripts"] + [ROOT / name for name, _ in parts]
     for _, mod in parts:
         dirs += [ROOT / p for p in getattr(mod, "PATHS", [])]
@@ -70,6 +71,7 @@ def pythonpath(parts):
 
 
 def missing(step):
+    """Inputs and modules a step needs that are not available."""
     out = [p for p in step.get("needs", []) if not (ROOT / p).exists()]
     for m in step.get("needs_modules", []):
         if importlib.util.find_spec(m) is None:
@@ -92,11 +94,13 @@ def git_state(paths):
 
 
 def describe(part, step):
+    """Step label with its slow and network flags."""
     flags = [f for f, on in (("slow", step.get("slow")), ("network", step.get("network"))) if on]
     return f"{part}/{step['name']}" + (f" [{', '.join(flags)}]" if flags else "")
 
 
 def main():
+    """List the steps, or run them and report whether outputs match the committed files."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", action="store_true", help="run the steps (default: only list them)")
     ap.add_argument("--slow", action="store_true", help="include slow steps")

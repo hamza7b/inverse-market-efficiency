@@ -1,3 +1,4 @@
+"""Draw the electricity figures from the saved result tables."""
 from pathlib import Path
 import numpy as np,pandas as pd,matplotlib
 matplotlib.use('Agg')

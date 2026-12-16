@@ -6,6 +6,7 @@ CANONICAL_COLUMNS = [f"canonical_{side}_q{q:02d}" for side in ("buy", "sell") fo
 RICH_COLUMNS = CANONICAL_COLUMNS + [f"{block}_{side}_q{q:02d}" for block in ("waiting", "executed") for side in ("buy", "sell") for q in range(11)] + ["has_waiting_buy", "has_waiting_sell", "has_executed_buy", "has_executed_sell"]
 
 def export_features(df, canonical, rich, med, scale, out):
+    """Check the feature blocks and write them with their targets to a gzipped CSV."""
     n = len(df)
     assert canonical.shape == (n, 22) and rich.shape == (n, 70)
     np.testing.assert_allclose(canonical, rich[:, :22], rtol=1e-10, atol=1e-10)

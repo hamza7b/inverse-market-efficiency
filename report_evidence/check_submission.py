@@ -5,9 +5,11 @@ ROOT=Path(__file__).resolve().parents[1]; SIM=ROOT/'shading'
 sys.path.insert(0,str(SIM/'robust_learning'))
 from grid_provenance import verify_dependency
 def check():
+ """Verify that required artefacts exist and recorded hashes match."""
  p=argparse.ArgumentParser(description=__doc__); p.add_argument('--with-batches',action='store_true'); p.add_argument('--with-raw',action='store_true'); a=p.parse_args()
  design=json.loads((SIM/'robust_data/grid/design.json').read_text()); bad=[]
  def verify(path, expected=None):
+  """Check one file, recording it if it is missing or changed."""
   ok=path.is_file() and (expected is None or hashlib.sha256(path.read_bytes()).hexdigest()==expected)
   if not ok: bad.append(str(path.relative_to(ROOT)))
   return ok

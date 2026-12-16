@@ -9,7 +9,7 @@ from scipy.stats import spearmanr
 from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from omie_followup import cluster_interval
+from omie_followup import cluster_interval, weighted_median
 
 ROOT=Path(__file__).resolve().parents[1]
 Y='late_30m_spain_involved_vwap'
@@ -18,6 +18,7 @@ CHECKS=('legacy_open_5m','open_5m','rem_30m')
 F=['best_gap','da_gap','median_spread','paper_scale','imbalance','hour_sin','hour_cos']
 
 def prepare(d,check):
+    """Rows of one checkpoint with the residual target and context features."""
     z=d[d.checkpoint.eq(check)&d.future_30m].dropna(subset=[Y,'median_mid','best_mid','lab_gbt','day_ahead']).copy()
     z['residual']=z[Y]-z.median_mid
     z['best_gap']=z.best_mid-z.median_mid
@@ -28,13 +29,11 @@ def prepare(d,check):
     return z.sort_values(['timestamp','contract_id'])
 
 def fit_ridge(h):
+    """Standardised ridge regression of the residual."""
     return make_pipeline(StandardScaler(),Ridge(alpha=20.)).fit(h[F],h.residual)
 
-def weighted_median(x,w):
-    i=np.argsort(x); x=np.asarray(x)[i]; w=np.asarray(w)[i]
-    return float(x[np.searchsorted(np.cumsum(w),w.sum()/2)])
-
 def experiment(z,check):
+    """Compare static and updating corrections on the second half of the month."""
     train=z[z.day<=20231215]; test=z[z.day>=20231216]
     assert train.gate_closure.max()<test.timestamp.min()
     frozen=fit_ridge(train); c=train.residual.median()
@@ -69,6 +68,7 @@ def experiment(z,check):
     return p,pd.DataFrame(scores),daily,pd.DataFrame(assoc)
 
 def main():
+    """Run the drift and sequential correction study."""
     ap=argparse.ArgumentParser(); ap.add_argument('--input',type=Path,default=ROOT/'results/followup/checkpoints.csv'); ap.add_argument('--out',type=Path,default=ROOT/'results/adaptive'); args=ap.parse_args(); args.out.mkdir(parents=True,exist_ok=True)
     d=pd.read_csv(args.input,parse_dates=['timestamp','gate_closure']); res=[experiment(prepare(d,c),c) for c in CHECKS]
     for i,name in enumerate(['predictions','scores','daily_residuals','associations']):pd.concat([r[i] for r in res],ignore_index=True).to_csv(args.out/f'{name}.csv',index=False)

@@ -18,6 +18,7 @@ from feather_readonly import read_feather
 pd.read_feather=read_feather
 _original_query=pd.DataFrame.query
 def query_compat(self,expr,*args,**kwargs):
+    """DataFrame.query with the python engine, for the paper's loading code."""
     kwargs.setdefault('engine','python');kwargs['level']=kwargs.get('level',0)+1
     return _original_query(self,expr,*args,**kwargs)
 pd.DataFrame.query=query_compat
@@ -28,12 +29,14 @@ Q=np.linspace(0,1,11)
 SCENARIOS={'sym_low':(.10,.10),'sym_high':(.30,.30),'buyer_more':(.35,.05),'seller_more':(.05,.35),'buyer_mod':(.25,.10),'seller_mod':(.10,.25)}
 
 def price_predict(model, buyers, sellers):
+    """Quantile features of the current book with their median and scale."""
     if not buyers or not sellers:return np.nan
     x=np.r_[np.quantile(list(buyers.values()),Q),np.quantile(list(sellers.values()),Q)]
     med=float(np.median(x)); scale=float(np.quantile(x,.65)-np.quantile(x,.35)); scale=scale if scale!=0 else 1.
     return x,med,scale
 
 def one_market(values, events, scales, mb, ms, model, feedback, identifiers, seed, game):
+    """Simulate one market under given shading and return its snapshot rows."""
     bv,sv=values; val=np.r_[bv,sv].astype(float); nb=len(bv)
     truth=get_equilibrium(pd.DataFrame({'id':np.arange(len(val)),'side':['Buyer']*nb+['Seller']*len(sv),'valuation':val}))[0]
     ce=float(np.mean(truth))
@@ -54,6 +57,7 @@ def one_market(values, events, scales, mb, ms, model, feedback, identifiers, see
     return data
 
 def main():
+    """Run the first shading experiment and draw its figures."""
     import argparse
     P=argparse.ArgumentParser();P.add_argument('--seeds',type=int,default=12);P.add_argument('--games',type=int,default=30); P.add_argument('--offers',type=int,default=80); a=P.parse_args()
     model=CatBoostRegressor();model.load_model(str(ROOT/'original_full_lab_baseline.cbm'))

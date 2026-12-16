@@ -49,6 +49,7 @@ SELL_COLS = [f"running_seller_bid_quant_{s}" for s in QUANT_SUFFIX]
 
 
 def load_snapshots(path):
+    """Book snapshots of one file, last row per timestamp."""
     df = pd.read_parquet(path)
     num = {}
     for side in ("bid", "ask"):
@@ -74,6 +75,7 @@ def per_second_index(ts_us):
 
 
 def side_levels(prices, sizes, max_levels):
+    """Valid price levels of one side."""
     ok = np.isfinite(prices) & np.isfinite(sizes) & (sizes > 0)
     p, s = prices[ok], sizes[ok]
     if max_levels is not None:
@@ -82,6 +84,7 @@ def side_levels(prices, sizes, max_levels):
 
 
 def counts(sizes, trader, block_size):
+    """Traders represented by each level."""
     if trader == "level":
         return np.ones(len(sizes), dtype=int)
     if trader == "block":
@@ -100,6 +103,7 @@ def quantiles(values_by_price):
 
 def convert(path, trader="level", block_size=100.0, memory="live", window_s=120,
             max_levels=None, price_scale=100.0):
+    """Turn book snapshots into per-second feature rows."""
     ts, book, slug = load_snapshots(path)
     grid, idx = per_second_index(ts)
     day = pd.to_datetime(grid[0], unit="s", utc=True).strftime("%Y-%m-%d")
@@ -140,6 +144,7 @@ def convert(path, trader="level", block_size=100.0, memory="live", window_s=120,
 
 
 def main():
+    """Command-line entry point of the converter."""
     ap = argparse.ArgumentParser()
     ap.add_argument("path")
     ap.add_argument("--trader", default="level", choices=["level", "block"])

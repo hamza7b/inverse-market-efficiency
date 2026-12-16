@@ -11,6 +11,7 @@ PAPER_REPO = Path(os.environ.get("PAPER_REPO", str(_default if _default.exists()
 FEATURE_REF = SIM_DIR / "shading_experiments" / "fixed_total" / "feature_ref"
 
 def add_paper_imports():
+    """Put the paper's code and the shared simulator on sys.path."""
     if not (PAPER_REPO / "data_helpers" / "comp_equilibrium.py").is_file():
         raise FileNotFoundError(f"Original paper repository not found at {PAPER_REPO}; set PAPER_REPO to its absolute path")
     for path in (PAPER_REPO / "scripts", PAPER_REPO):

@@ -76,6 +76,7 @@ def ape_ae(y_true: np.ndarray, y_pred: np.ndarray) -> np.ndarray:
 
 
 def _single_thread_ctx():
+    """Limit numeric libraries to one thread inside a worker."""
     return threadpool_limits(limits=1) if threadpool_limits is not None else nullcontext()
 
 
@@ -85,7 +86,9 @@ def _build_causal_gru(in_dim: int, hidden_dim: int, dropout: float):
     import torch.nn as nn
 
     class CausalMarketGRU(nn.Module):
+        """One-layer residual GRU with price and efficiency heads."""
         def __init__(self):
+            """Build the layers."""
             super().__init__()
             self.in_proj = nn.Sequential(
                 nn.Linear(in_dim, hidden_dim),
@@ -103,6 +106,7 @@ def _build_causal_gru(in_dim: int, hidden_dim: int, dropout: float):
             nn.init.constant_(self.ae_head.bias, 1.7)
 
         def forward(self, x):
+            """Price and efficiency outputs for a batch of rounds."""
             z = self.in_proj(x)
             h, _ = self.gru(z)
             h = self.out_drop(h + z)
@@ -249,6 +253,7 @@ def _train_eval_gru_arrays(
         scaler = StandardScaler().fit(X_seq_raw[tr_r][seq_mask[tr_r]])
 
         def _scale(sel) -> torch.Tensor:
+            """Standardise the selected rounds and zero the padding."""
             arr = X_seq_raw[sel].copy()
             m = seq_mask[sel]
             arr[m] = np.clip(scaler.transform(arr[m]), -10.0, 10.0)

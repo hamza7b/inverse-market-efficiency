@@ -77,6 +77,7 @@ MAKER_DUMP_AT = 100    # from here a maker sells what it holds at the best bid
 
 @dataclass(frozen=True)
 class Config:
+    """Settings of one simulated scenario."""
     name: str = "lab"
     n_games: int = 200
     n_rounds: int = 5
@@ -121,11 +122,13 @@ def lab_inputs():
 
 
 def offer_times(rng, n):
+    """Draw n sorted offer times (seconds), following the lab's share of offers per 30 s block."""
     blocks = rng.choice(4, size=n, p=TIME_SHARE / TIME_SHARE.sum())
     return np.sort(blocks * 30 + rng.integers(0, 30, size=n))
 
 
 def game_values(rng, base, cfg):
+    """Buyer values and seller costs for one game, changed according to the scenario."""
     buyers, sellers, ce = base
     if cfg.common_sd:
         buyers = ce + rng.normal(0, cfg.common_sd, len(buyers))
@@ -152,6 +155,7 @@ class Round:
     features too. After a trade the next offer gets a fresh id."""
 
     def __init__(self, rng, buyers, sellers, cfg, bid_ratio, ask_ratio, memory=None):
+        """Set up the empty book and the trader states for one round."""
         self.rng, self.cfg = rng, cfg
         self.bid_ratio, self.ask_ratio = bid_ratio, ask_ratio
         self.nb = len(buyers)
@@ -169,16 +173,19 @@ class Round:
         self.mem = memory       # learning state (trader="zip"), shared across rounds
 
     def best(self, side):
+        """Best (price, offer id) on one side of the book, or None if that side is empty."""
         offers = [(o["price"], k) for k, o in self.book.items() if o["side"] == side]
         if not offers:
             return None
         return min(offers) if side == "Seller" else max(offers)
 
     def withdraw(self, owner):
+        """Remove every offer of this owner from the book."""
         for k in [k for k, o in self.book.items() if o["owner"] == owner]:
             del self.book[k]
 
     def post(self, t, offer_id, owner, side, price, valuation):
+        """Record a new offer, replacing the owner's old one, and trade it if it crosses."""
         self.withdraw(owner)                                   # new offer replaces the old
         self.rows.append(dict(time=int(t), id=int(offer_id), side=side, valuation=valuation,
                               bid=float(price), match_time=np.nan))
@@ -191,6 +198,7 @@ class Round:
             self.trade(t, offer_id, k, p)
 
     def trade(self, t, a, b, price):
+        """Execute a trade between two offers and update both owners."""
         oa, ob = self.book.pop(a), self.book.pop(b)
         for o in (oa, ob):
             self.rows[o["row"]]["match_time"] = float(t)
@@ -210,11 +218,13 @@ class Round:
                 (self.final_buyers if role == "buy" else self.sold_sellers).append(w)
 
     def fresh_id(self, owner):
+        """Offer id of a speculator or maker quote, creating a new one if needed."""
         if self.spec_id.get(owner) is None:
             self.spec_id[owner], self.next_spec_id = self.next_spec_id, self.next_spec_id + 1
         return self.spec_id[owner]
 
     def real_offer(self, t, i):
+        """Post one offer of a real trader, never at a loss against its value or cost."""
         if self.cfg.trader == "zip":
             return self.zip_offer(t, i)
         v = self.value[i]
@@ -252,6 +262,7 @@ class Round:
         self.post(t, i, i, self.real_side[i], price, float(v))
 
     def spec_offer(self, t, s):
+        """Speculator move: bid below the market, or resell the unit it holds."""
         held = self.spec_hold.get(s)
         oid = self.fresh_id(s)
         if held is None:                                       # wants to buy below the market
@@ -292,6 +303,7 @@ class Round:
             self.post(t, self.fresh_id((mk, "Seller")), (mk, "Seller"), "Seller", ask, np.nan)
 
     def run(self):
+        """Play the round: draw who moves at each offer time and apply the move. Returns self."""
         cfg = self.cfg
         specs = [f"spec{k}" for k in range(cfg.n_speculators)]
         makers = [("maker", f"mk{k}") for k in range(cfg.n_makers)]
@@ -326,6 +338,7 @@ def answer_key(r, posted_ids):
 
 
 def simulate(cfg=Config()):
+    """Simulate all games and rounds of a scenario; returns (orders, snapshots)."""
     rng = np.random.default_rng(cfg.seed)
     sets, bid_ratio, ask_ratio = lab_inputs()
     all_orders, all_snaps = [], []

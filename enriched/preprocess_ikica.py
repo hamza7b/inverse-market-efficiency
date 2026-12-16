@@ -43,6 +43,7 @@ SNAPSHOT_COLS = [
 
 
 def resolve_raw_data_path() -> Path:
+    """Path of the paper's raw Data.csv."""
     paper_root = Path(os.environ.get("PAPER_REPO", ROOT / "inverse_experimental_markets-main"))
     return paper_root / "data" / "Data.csv"
 
@@ -66,6 +67,7 @@ def fix_misaligned(df: pd.DataFrame) -> pd.DataFrame:
 def parse_treatment_metadata(df: pd.DataFrame) -> pd.DataFrame:
     """Extract feedback_setting, price_rule, and market_structure from treatment string."""
     def _match(treatment: str, candidates: list[str]) -> str:
+        """First candidate contained in the treatment name, else the last one."""
         return next((item for item in candidates if item in treatment), candidates[-1])
 
     df_out = df.copy()
@@ -187,6 +189,7 @@ def build_teammate_blocks(clean_df: pd.DataFrame, snaps_df: pd.DataFrame):
 
 
 def main() -> None:
+    """Clean the Ikica data and build snapshots and feature blocks."""
     raw_path = resolve_raw_data_path()
     ikica_raw = pd.read_csv(raw_path)
 

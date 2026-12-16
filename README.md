@@ -27,9 +27,11 @@ Parts of the extended report that are not in the submitted one (for example Kals
 
 ```bash
 python reproduce.py                 # lists every step, the report table it produces, and whether it can run
-python reproduce.py --run           # runs every step whose inputs are present (fast steps only)
-python reproduce.py --run --slow    # also model fitting and simulations (hours)
+python reproduce.py --run           # runs every step whose inputs are present (fast steps only, about 6 minutes)
+python reproduce.py --run --slow    # also model fitting and simulations (much longer, not timed as a whole)
 ```
+
+**Expected runtime.** Measured on an Apple M1 laptop (8 cores): `python reproduce.py --run` about 6 minutes; the GBT/GRU model step of `enriched/` alone (slow) about 6 minutes.
 
 Each step writes into the `results/` folder of its part, and `reproduce.py` reports whether the new output is identical to the committed one. Logs are written to `logs/`. Every part lists its steps in `<folder>/reproduce_steps.py`.
 

@@ -19,6 +19,7 @@ QS=np.linspace(0,1,11)
 start=time.monotonic()
 
 def blocks(frame,raw,groups=None,rawgroups=None):
+    """Rebuild the revealed, waiting and executed quantile blocks for every snapshot."""
     groups, rawgroups=(by_round(frame,raw,'') if groups is None else (groups,rawgroups))
     n=len(frame);revealed=np.zeros((n,22),np.float64);waiting=np.zeros_like(revealed);executed=np.zeros_like(revealed)
     flags=np.zeros((n,4),np.float64)
@@ -62,6 +63,7 @@ def blocks(frame,raw,groups=None,rawgroups=None):
                 midpoint=mid,waiting_midpoint=waiting_mid,invalid_matches=invalid_matches)
 
 def get_features(block):
+    """Normalise the blocks and assemble the named feature sets."""
     xb,mu,scale=normalize(block['revealed'])
     # Missing blocks are encoded with a neutral 0 vector in normalized space,
     # plus explicit observed-side presence flags. This differs intentionally
@@ -84,14 +86,17 @@ PARAMS={'original3':FEATURE_PARAMS.copy(),
              task_type='CPU',verbose=False,thread_count=2,random_seed=90210)}
 
 def train_predict(xtr,yt,xte,mu_tr,s_tr,mu_te,s_te,param):
+    """Fit CatBoost on the normalised target and return price predictions."""
     m=cb.CatBoostRegressor(**param)
     m.fit(xtr,(yt-mu_tr)/s_tr,verbose=False)
     return m.predict(xte)*s_te+mu_te
 
 def score(x,y):
+    """Median absolute percentage error."""
     return float(np.median(np.abs(x-y)/np.maximum(1,np.abs(y))*100))
 
 def main():
+    """Compare feature sets on Ikica and Lin data."""
     results=[]; checks=[]
     lin_bundle={}
     for data_name in ['Ikica','Lin']:

@@ -24,6 +24,7 @@ from ml_workers import DYNAMIC_TREATMENTS, ape_cep, make_splits, normalize_rows
 
 
 def main() -> None:
+    """Compare the paper's three-tree GBT with a constant spread rule and plot Figure 1."""
     cache_dir = ENRICHED_DIR / "cache"
     res_dir = ENRICHED_DIR / "results"
     res_dir.mkdir(parents=True, exist_ok=True)

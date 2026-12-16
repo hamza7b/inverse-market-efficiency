@@ -15,6 +15,7 @@ MARKET = ['simulation_seed','base_market_id','total_shading','lambda_common','as
 BASELINES = ['median_mid','revealed_mid','gbt_paper3','gbt_canonical100','gbt_combined100']
 
 def read_grid(args):
+    """Load the simulated feature batches and build the two targets."""
     cols = CAN if args.features == 'canonical' else RICH
     if args.smoke_file:
         paths=[args.smoke_file]; design=None
@@ -49,6 +50,7 @@ def read_grid(args):
     return d, cols, n_raw, len(paths), design
 
 def split_data(d,args):
+    """Split by source profile and build the narrow, matched and diverse training sets."""
     groups=np.sort(d.profile.unique()); rng=np.random.default_rng(args.split_seed)
     if len(groups)<4: raise ValueError('Need at least four source profiles')
     n_test=max(2,int(np.ceil(len(groups)*.25))); held=set(rng.permutation(groups)[:n_test]); train=d[~d.profile.isin(held)].copy(); test=d[d.profile.isin(held)].copy()
@@ -72,6 +74,7 @@ def split_data(d,args):
     return {'narrow':narrow,'diverse_matched':matched,'diverse_full':broad}, test, held
 
 def fit_models(trainsets,test,cols,args):
+    """Fit direct and residual models on each training set and predict the test rows."""
     names=[]; meta=[]; modeldir=args.out/'models'; modeldir.mkdir(exist_ok=True)
     params=dict(iterations=args.iterations,depth=5,learning_rate=.05,loss_function='MAE',random_seed=args.split_seed,thread_count=args.threads,verbose=False,allow_writing_files=False)
     xt=test[cols].to_numpy(dtype=np.float32)
@@ -89,6 +92,7 @@ def fit_models(trainsets,test,cols,args):
     return names,meta,params
 
 def market_scores(test,names):
+    """Errors of every model per market."""
     ids=MARKET+['profile','regime','narrow_regime']; ce=test.ce.to_numpy(); denom=np.maximum(np.abs(ce),1)
     errors={}
     for name in names:
@@ -98,6 +102,7 @@ def market_scores(test,names):
     return e.groupby(ids,as_index=False).agg(**agg)
 
 def summarize(m,names,seed):
+    """Median errors and advantage over the median midpoint, with bootstrap intervals."""
     rows=[]; rng=np.random.default_rng(seed+17)
     subsets=[('all',m),('narrow_regime',m[m.narrow_regime])]+list(m.groupby('regime'))
     for label,g in subsets:
@@ -113,6 +118,7 @@ def summarize(m,names,seed):
     return pd.DataFrame(rows)
 
 def factorial_contrasts(m,seed):
+    """Paired comparisons between training sets and target types."""
     rows=[]; rng=np.random.default_rng(seed+91)
     pairs=[(f'{s}_direct',f'{s}_residual','residual_vs_direct_'+s) for s in ['narrow','diverse_matched','diverse_full']]+[(f'narrow_{k}',f'diverse_matched_{k}','diversity_size_matched_'+k) for k in ['direct','residual']]+[(f'diverse_matched_{k}',f'diverse_full_{k}','more_data_'+k) for k in ['direct','residual']]
     subsets=[('all',m),('narrow_regime',m[m.narrow_regime])]+list(m.groupby('regime'))
@@ -127,6 +133,7 @@ def factorial_contrasts(m,seed):
     return pd.DataFrame(rows)
 
 def main():
+    """Train and evaluate the heterogeneous-simulation models."""
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('--grid',type=Path,default=SIM/'robust_data'/'grid'); p.add_argument('--out',type=Path,default=SIM/'robust_data'/'learning_v1'); p.add_argument('--features',choices=['canonical','rich'],default='canonical'); p.add_argument('--iterations',type=int,default=150); p.add_argument('--threads',type=int,default=4); p.add_argument('--split-seed',type=int,default=433); p.add_argument('--hold-total',type=float,default=.20); p.add_argument('--hold-common',type=float,default=.75); p.add_argument('--smoke-file',type=Path); a=p.parse_args()
     if a.smoke_file and a.out==SIM/'robust_data'/'learning_v1': p.error('Smoke test requires a separate --out directory')
     if a.iterations<1 or a.threads<1: p.error('Positive iterations and threads required')

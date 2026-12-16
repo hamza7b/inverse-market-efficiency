@@ -14,6 +14,7 @@ from run_common_shading import equilibrium, frow, Round, Config, offer_times, ma
 
 # Same event loop as run_common_shading.market_rows, with one additional output.
 def market_rows_with_last(bv,sv,events,noise,shade,common_weight,market_id,total_shade,feedback=True):
+    """Simulate one market and return its snapshot rows, including the last trade."""
     nb=len(bv);v=np.r_[bv,sv];ce,width,q=equilibrium(bv,sv)
     market=Round(np.random.default_rng(33333+market_id),bv,sv,Config(),np.array([1.]),np.array([1.]))
     lb={};ls={};rows=[]
@@ -33,7 +34,9 @@ def market_rows_with_last(bv,sv,events,noise,shade,common_weight,market_id,total
             x,r,med,sc=frow(lb,ls,market,t)
         else:
             rest=mid;nc=0
-            class Dummy:rows=[]
+            class Dummy:
+                """Stand-in for a market without feedback: no rows."""
+                rows=[]
             x,r,med,sc=frow(lb,ls,Dummy(),t)
         rows.append({'market_id':market_id,'lambda_common':common_weight,'buyer_shade':shade,'seller_shade':total_shade-shade,
                      'delta_shade':2*shade-total_shade,'feedback':feedback,'event':j,'time':t,'phase':'post' if nc else 'pre',
@@ -42,15 +45,21 @@ def market_rows_with_last(bv,sv,events,noise,shade,common_weight,market_id,total
     return rows
 
 
-def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
-def fingerprint(b,s): return (tuple(sorted(b.tolist())),tuple(sorted(s.tolist())))
+def digest(p):
+ """SHA-256 of a file."""
+ return hashlib.sha256(p.read_bytes()).hexdigest()
+def fingerprint(b,s):
+ """Order-independent identity of a value profile."""
+ return (tuple(sorted(b.tolist())),tuple(sorted(s.tolist())))
 def boot(diff, profiles, seed=951):
+    """95% bootstrap interval of the median difference, resampling profiles."""
     a=pd.DataFrame({'d':diff,'p':profiles}).groupby('p').d.apply(lambda x:x.to_numpy()).tolist()
     if len(a)<2: return np.nan,np.nan
     rng=np.random.default_rng(seed)
     return np.quantile([np.median(np.concatenate([a[i] for i in ix])) for ix in rng.integers(len(a),size=(3000,len(a)))],[.025,.975])
 
 def aggregate(d,models):
+    """Errors by trading phase and scope."""
     rows=[]
     phases={'all':np.ones(len(d),bool),'pre':d.n_trades.eq(0),'post':d.n_trades.gt(0),'deals_1':d.n_trades.eq(1),'deals_2':d.n_trades.eq(2),'deals_3+':d.n_trades.ge(3)}
     for phase,mask in phases.items():
@@ -67,6 +76,7 @@ def aggregate(d,models):
     return rows
 
 def main():
+    """Score the frozen models on freshly simulated markets."""
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--profiles',type=int,default=20); p.add_argument('--draws',type=int,default=2)
     p.add_argument('--first-seed',type=int,default=913433); p.add_argument('--threads',type=int,default=4)

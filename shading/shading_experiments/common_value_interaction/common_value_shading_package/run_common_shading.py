@@ -18,6 +18,7 @@ from data_helpers.comp_equilibrium import get_equilibrium
 Q=np.linspace(0,1,11)
 
 def equilibrium(b,s):
+    """Equilibrium price (interval midpoint), interval width and quantity."""
     b=np.sort(np.asarray(b,float))[::-1];s=np.sort(np.asarray(s,float));n=min(len(b),len(s)); q=0
     for i in range(n):
         if b[i]>=s[i]:q+=1
@@ -29,9 +30,11 @@ def equilibrium(b,s):
     return (lo+hi)/2,float(hi-lo),q
 
 def qvec(buy,sell):
+    """Eleven buyer and eleven seller quote quantiles; zeros for an empty side."""
     return np.r_[np.quantile(list(buy),Q) if len(buy) else np.zeros(11),np.quantile(list(sell),Q) if len(sell) else np.zeros(11)]
 
 def frow(lb,ls,market,t):
+    """Features of one snapshot: canonical, plus waiting and executed blocks."""
     can=qvec(lb.values(),ls.values());med=float(np.median(can)); sc=float(np.quantile(can,.65)-np.quantile(can,.35));sc=sc if sc>1e-10 else 1.
     latest={int(r['id']):r for r in market.rows}
     db={};ds={};wb={};ws={}
@@ -53,6 +56,7 @@ def frow(lb,ls,market,t):
     return (can-med)/sc,np.r_[(can-med)/sc,w,e,flags],med,sc
 
 def market_rows(bv,sv,events,noise,shade,common_weight,market_id,total_shade,feedback=True):
+    """Simulate one market under a shading split and return its snapshot rows."""
     nb=len(bv);v=np.r_[bv,sv];ce,width,q=equilibrium(bv,sv)
     market=Round(np.random.default_rng(33333+market_id),bv,sv,Config(),np.array([1.]),np.array([1.]))
     lb={};ls={};rows=[]
@@ -72,7 +76,9 @@ def market_rows(bv,sv,events,noise,shade,common_weight,market_id,total_shade,fee
             x,r,med,sc=frow(lb,ls,market,t)
         else:
             rest=mid;nc=0
-            class Dummy:rows=[]
+            class Dummy:
+                """Stand-in for a market without feedback: no rows."""
+                rows=[]
             x,r,med,sc=frow(lb,ls,Dummy(),t)
         rows.append({'market_id':market_id,'lambda_common':common_weight,'buyer_shade':shade,'seller_shade':total_shade-shade,
                      'delta_shade':2*shade-total_shade,'feedback':feedback,'event':j,'time':t,'phase':'post' if nc else 'pre',
@@ -81,6 +87,7 @@ def market_rows(bv,sv,events,noise,shade,common_weight,market_id,total_shade,fee
     return rows
 
 def main():
+    """Run the common-value and shading experiment and write its tables."""
     pa=argparse.ArgumentParser();pa.add_argument('--markets',type=int,default=30);pa.add_argument('--offers',type=int,default=45);pa.add_argument('--total-shading',type=float,default=.40)
     pa.add_argument('--out',type=pathlib.Path)
     pa.add_argument('--export-features',action='store_true')

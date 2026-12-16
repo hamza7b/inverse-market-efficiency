@@ -14,6 +14,7 @@ ROOT = HERE.parents[1]
 
 
 def main():
+    """Refit the lab baseline and compare it with the archived model."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repo', type=Path, default=ROOT / 'inverse_experimental_markets-main')
     parser.add_argument('--out', type=Path, default=ROOT / 'electricity/results/baseline_repro')
@@ -33,6 +34,7 @@ def main():
     original_query = pd.DataFrame.query
 
     def query_compat(self, expr, *a, **kw):
+        """DataFrame.query with the python engine, for the paper's loading code."""
         kw.setdefault('engine', 'python')
         kw['level'] = kw.get('level', 0) + 1
         return original_query(self, expr, *a, **kw)

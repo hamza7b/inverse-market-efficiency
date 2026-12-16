@@ -28,6 +28,7 @@ warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
 
 def main() -> None:
+    """Reproduce the paper's baselines over its 50 splits."""
     cache_dir = ENRICHED_DIR / "cache"
     res_dir = ENRICHED_DIR / "results"
     res_dir.mkdir(parents=True, exist_ok=True)

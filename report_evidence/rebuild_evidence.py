@@ -7,13 +7,19 @@ import pandas as pd
 ROOT=Path(__file__).resolve().parents[1]
 
 def main():
+    """Rebuild the report's evidence tables from the saved results."""
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',type=Path,default=ROOT/'report_evidence_repro');a=p.parse_args();out=a.out
     if out.exists() and any(out.iterdir()):p.error('choose an empty output directory')
     out.mkdir(parents=True,exist_ok=True)
     e=ROOT/'electricity/results';s=ROOT/'shading/robust_data'
-    def read(path):return pd.read_csv(path)
-    def save(d,name):d.to_csv(out/(name+'.csv'),index=False)
+    def read(path):
+     """Read a CSV."""
+     return pd.read_csv(path)
+    def save(d,name):
+     """Write a table to the output folder."""
+     d.to_csv(out/(name+'.csv'),index=False)
     def subset(path,name,**filters):
+        """Save the rows of a CSV matching the filters."""
         d=read(path)
         for col,v in filters.items():d=d[d[col].eq(v)]
         save(d,name)

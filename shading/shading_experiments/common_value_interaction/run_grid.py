@@ -16,9 +16,12 @@ MODELS=['gbt_paper3','gbt_canonical100','gbt_combined100']
 BASES=['revealed_mid','median_quantile_mid']
 KEYS=['total_shading','lambda_common','asymmetry','feedback']
 
-def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+def digest(path):
+ """SHA-256 of a file."""
+ return hashlib.sha256(path.read_bytes()).hexdigest()
 
 def batch_metrics(path):
+    """Errors and advantages per market for one feature batch."""
     d=pd.read_csv(path)
     d['median_quantile_mid']=d.feature_median+d.feature_scale*(d.canonical_buy_q05+d.canonical_sell_q05)/2
     d['target_median_residual']=d.ce-d.median_quantile_mid
@@ -35,6 +38,7 @@ def batch_metrics(path):
     return m
 
 def summarize(d,out,expected):
+    """Aggregate over seeds with bootstrap intervals and draw the figures."""
     cols=[c for c in d if c.startswith(('mdape_','adv_','median_bias_'))]
     cover=d.groupby(KEYS,as_index=False).agg(n_markets=('base_market_id','nunique'),n_seeds=('simulation_seed','nunique'),trade_fraction=('n_trades',lambda x:(x>0).mean()),zero_eq_fraction=('eq_quantity',lambda x:(x==0).mean()))
     cover['expected_markets']=expected
@@ -75,6 +79,7 @@ def summarize(d,out,expected):
     print(sym[['total_shading','lambda_common','n_markets','trade_fraction','adv_gbt_paper3_vs_median_quantile_mid','adv_gbt_canonical100_vs_revealed_mid']].to_string(index=False))
 
 def main():
+    """Run or resume the controlled shading grid."""
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('--seeds',type=int,default=20); p.add_argument('--markets-per-seed',type=int,default=5); p.add_argument('--offers',type=int,default=36); p.add_argument('--first-seed',type=int,default=283041); p.add_argument('--totals',type=float,nargs='+',default=[.04,.10,.20,.30,.40]); p.add_argument('--out',type=Path,default=SIM/'robust_data'/'grid'); a=p.parse_args()
     if min(a.seeds,a.markets_per_seed,a.offers)<1 or len(set(a.totals))!=len(a.totals) or any(t<=0 or t>=1 for t in a.totals): p.error('positive counts and distinct totals in (0,1) required')
     if not SOURCE.is_file(): p.error(f'Missing {SOURCE}; run extract_source_profiles.py first')

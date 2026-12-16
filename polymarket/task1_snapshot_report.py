@@ -17,6 +17,7 @@ N_LEVELS = 25
 
 
 def load(path):
+    """Read a snapshot file with numeric columns, sorted by time."""
     df = pd.read_parquet(path)
     price_size_cols = [
         f"{side}_{kind}_{i}"
@@ -32,6 +33,7 @@ def load(path):
 
 
 def add_book_stats(df):
+    """Add levels, best quotes, mid, spread and duration."""
     bid_p = df[[f"bid_price_{i}" for i in range(N_LEVELS)]].to_numpy()
     ask_p = df[[f"ask_price_{i}" for i in range(N_LEVELS)]].to_numpy()
     df["n_bid_levels"] = np.isfinite(bid_p).sum(axis=1)
@@ -46,6 +48,7 @@ def add_book_stats(df):
 
 
 def sanity_checks(df):
+    """Counts of ordering and book problems."""
     bid_p = df[[f"bid_price_{i}" for i in range(N_LEVELS)]].to_numpy()
     ask_p = df[[f"ask_price_{i}" for i in range(N_LEVELS)]].to_numpy()
     # Bids should fall with level index, asks should rise.
@@ -65,6 +68,7 @@ def sanity_checks(df):
 
 
 def hourly(df):
+    """Summary per hour."""
     g = df.set_index("ts").groupby(pd.Grouper(freq="1h"))
     out = pd.DataFrame({
         "rows": g.size(),
@@ -84,11 +88,13 @@ def hourly(df):
 
 
 def tw_share(mask, w):
+    """Time-weighted share of rows matching the mask."""
     w = w.fillna(0)
     return float((mask * w).sum() / w.sum())
 
 
 def main(path):
+    """Print a report on one day of snapshots."""
     path = Path(path)
     df = add_book_stats(load(path))
     pd.set_option("display.width", 160)

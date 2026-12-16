@@ -17,6 +17,7 @@ CHECKPOINTS = ['legacy_open_5m','open_1m','open_5m','open_15m','open_60m','rem_6
 
 
 def load_predict(path, x):
+    """Load a 22-feature CatBoost model and predict."""
     m = CatBoostRegressor(); m.load_model(str(path))
     if len(m.feature_names_) != 22:
         raise ValueError(f'{path}: expected 22 features, not {len(m.feature_names_)}')
@@ -24,6 +25,7 @@ def load_predict(path, x):
 
 
 def interval(diff, days, seed=433):
+    """95% bootstrap interval of the median difference, resampling delivery days."""
     groups = [diff[days == day] for day in np.unique(days)]
     if len(groups) < 2: return np.nan, np.nan
     rng = np.random.default_rng(seed)
@@ -32,6 +34,7 @@ def interval(diff, days, seed=433):
 
 
 def main():
+    """Apply lab and simulation-trained models to OMIE without fitting on it."""
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--checkpoints',type=Path,default=ROOT/'electricity/results/followup/checkpoints.csv')
     p.add_argument('--learning',type=Path,default=ROOT/'shading/robust_data/learning_v1')

@@ -1,7 +1,7 @@
 # Total shading and common-reference robustness
 
 ## Setup
-Run from the repository root. Use the upstream paper repository as a sibling of `sim/` and `electricity/`, or set `PAPER_REPO`. See `sim/FEATURE_EXPORT.md` and `REPRODUCE_CHEMA.md`. The saved source profile CSV is historically hash-verified; preserve it when reproducing the original results.
+Run from the repository root. Use the upstream paper repository as a sibling of `sim/` and `electricity/`, or set `PAPER_REPO`. See `shading/FEATURE_EXPORT.md` and `docs/REPRODUCE_ELECTRICITY_SHADING.md`. The saved source profile CSV is historically hash-verified; preserve it when reproducing the original results.
 
 ```bash
 python -m pip install -r sim/requirements.txt

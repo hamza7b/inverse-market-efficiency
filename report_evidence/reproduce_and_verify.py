@@ -54,6 +54,7 @@ TOLERANCES = {
 
 
 def csv_files(directory):
+    """Names of the CSV files in a folder."""
     return {
         p.name
         for p in directory.iterdir()
@@ -63,6 +64,7 @@ def csv_files(directory):
 
 
 def verify(experiment):
+    """Rerun one experiment and compare every table with the saved one."""
     config = EXPERIMENTS[experiment]
     reference = ROOT / config["reference"]
 
@@ -132,6 +134,7 @@ def verify(experiment):
 
 
 def main():
+    """Run the chosen experiment or all of them."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "experiment",

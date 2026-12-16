@@ -34,6 +34,7 @@ OUT = Path("polymarket/results")
 
 
 def predict(df, feats, rlm_per_round, gbt_cep, gbt_ae):
+    """Apply the lab models to Polymarket features."""
     X = df[feats].to_numpy(float)
     Xn, med, iqr = normalize_feats(X, le.MIN_Q, le.MAX_Q)
     sub = pd.DataFrame(Xn, columns=feats)
@@ -47,6 +48,7 @@ def predict(df, feats, rlm_per_round, gbt_cep, gbt_ae):
 
 
 def summarise(df, pred):
+    """Compare model price with the mid."""
     mid = df["mid"].to_numpy() / PRICE_SCALE
     spread = df["spread"].to_numpy() / PRICE_SCALE
     cep = pred["cep_gbt"].to_numpy()
@@ -77,6 +79,7 @@ def summarise(df, pred):
 
 
 def main():
+    """Fit on Ikica, apply to every feature file and save the summary."""
     np.random.seed(1)
     OUT.mkdir(exist_ok=True)
     tad = le.load_ikica()

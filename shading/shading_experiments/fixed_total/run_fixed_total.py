@@ -21,6 +21,7 @@ from feather_readonly import read_feather
 pd.read_feather=read_feather
 _orig_query=pd.DataFrame.query
 def _query_compat(self, expr, *args, **kwargs):
+    """DataFrame.query with the python engine, for the paper's loading code."""
     kwargs.setdefault('engine','python');kwargs['level']=kwargs.get('level',0)+1
     return _orig_query(self,expr,*args,**kwargs)
 pd.DataFrame.query=_query_compat
@@ -33,6 +34,7 @@ SHADES=np.array([.05,.10,.15,.20,.25,.30,.35])
 TOTAL=.40
 
 def model_train(out):
+    """Fit the block models on Ikica and load the archived paper model."""
     df,raw=load_lab()
     bl=blocks(df,raw)
     err=np.max(np.abs(bl['revealed']-df[[f'running_{side}_bid_quant_{q:02d}' for side in ['buyer','seller'] for q in range(11)]].to_numpy(float)))
@@ -49,9 +51,11 @@ def model_train(out):
     return paper,fitted,{'source_train_rows':len(df),'source_max_reconstruction_error':float(err),'source_models':['canonical','combined_plus_blocks'],'training_labels':'Ikica only'}
 
 def qvec(buy,sell):
+    """Eleven buyer and eleven seller quote quantiles; zeros for an empty side."""
     return np.r_[np.quantile(buy,Q) if len(buy) else np.zeros(11),np.quantile(sell,Q) if len(sell) else np.zeros(11)]
 
 def row_features(cumb,cums,waitingb,waitings,doneb,dones):
+    """Canonical, waiting and executed features of one snapshot."""
     can=qvec(list(cumb.values()),list(cums.values()))
     wait=qvec(list(waitingb.values()),list(waitings.values()))
     executed=qvec(list(doneb.values()),list(dones.values()))
@@ -66,6 +70,7 @@ def row_features(cumb,cums,waitingb,waitings,doneb,dones):
     return can, np.r_[(can-med)/spread,w,e,flags],med,spread
 
 def run_market(bv,sv,events,noise,buyer_shade,seed,game,feedback):
+    """Simulate one market under a buyer and seller shading split."""
     seller_shade=TOTAL-buyer_shade
     v=np.r_[bv,sv].astype(float);nb=len(bv)
     lohi,_,_=get_equilibrium(pd.DataFrame({'id':np.arange(len(v)),'side':['Buyer']*nb+['Seller']*len(sv),'valuation':v}))
@@ -112,6 +117,7 @@ def run_market(bv,sv,events,noise,buyer_shade,seed,game,feedback):
     return rows
 
 def batch_predict(df,model3,models,feature_path=None):
+    """Add the model predictions to the snapshot rows, optionally exporting features."""
     can=np.stack(df.pop('_can').to_numpy());rich=np.stack(df.pop('_rich').to_numpy())
     med=df.pop('_med').to_numpy(float);sc=df.pop('_sc').to_numpy(float)
     X=(can-med[:,None])/sc[:,None]
@@ -129,6 +135,7 @@ def batch_predict(df,model3,models,feature_path=None):
 
 def summarize(df,out):
     # Equal market weight: median of snapshot errors per seed/game/scenario/phase.
+    """Aggregate errors per market and scenario, with paired effects."""
     agg={'n_snapshots':('time','size'),'ce':('ce','first'),
          'mid_bias':('cep_minus_revealed_mid','median'),
          'n_trades':('n_trades','max'),'resting_mid_available':('resting_mid',lambda x:x.notna().mean())}
@@ -161,6 +168,7 @@ def summarize(df,out):
     return summ,market,paired
 
 def figures(summ,df,out):
+    """Plot midpoint bias and model errors against the shading split."""
     import matplotlib;matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     for f in (False,True):
@@ -180,6 +188,7 @@ def figures(summ,df,out):
         ax.legend(fontsize=8);fig.tight_layout();fig.savefig(out/('errors_feedback.png' if f else 'errors_fixed_quotes.png'),dpi=160);plt.close(fig)
 
 def main():
+    """Run the fixed-total-shading experiment."""
     p=argparse.ArgumentParser();p.add_argument('--seeds',type=int,default=12);p.add_argument('--games',type=int,default=8)
     p.add_argument('--offers',type=int,default=45)
     p.add_argument('--out',type=pathlib.Path)

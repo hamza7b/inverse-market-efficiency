@@ -15,6 +15,7 @@ TRADE_COLS = ["Contrato", "Zona compra", "Zona venta", "Precio", "Cantidad", "Mo
 
 
 def agg_window(window_df: pd.DataFrame, prefix: str) -> pd.DataFrame:
+    """Trade count, volume, median and VWAP per contract in one time window."""
     grouped = window_df.groupby("contract_id").agg(
         **{
             f"{prefix}_n_trades": ("Precio", "size"),

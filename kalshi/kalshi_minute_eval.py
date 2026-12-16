@@ -19,6 +19,8 @@ CAL = "kalshi/calib"
 OUT = "kalshi/results/minute_eval" + os.environ.get("OUT_SUFFIX", "")
 STRIKES = os.path.join(CAL, "strikes.json")
 SPOT = os.path.join(CAL, "coinbase_btcusd_1m.csv")
+from kalshi_calibration import num, ts
+
 KALSHI = "https://api.elections.kalshi.com/trade-api/v2"
 COINBASE = "https://api.exchange.coinbase.com/products/BTC-USD/candles"
 HEADERS = {"User-Agent": "research-client"}
@@ -39,11 +41,6 @@ def get(url, tries=6):
             if k == tries - 1:
                 raise
             time.sleep(2 ** k)
-
-
-def ts(s):
-    """Unix seconds of an ISO-8601 time."""
-    return int(dt.datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp())
 
 
 def markets():
@@ -106,15 +103,6 @@ def fetch():
 
 
 # ---------------------------------------------------------------- panel
-def num(c, side):
-    """Closing value of one side of a candle, or None if absent."""
-    try:
-        v = c[side]["close_dollars"]
-        return None if v is None else float(v)
-    except (KeyError, TypeError):
-        return None
-
-
 def build_panel():
     """Per market and minute: outcome, mid, spot, strike, volatility and option value.
 

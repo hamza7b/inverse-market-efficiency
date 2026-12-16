@@ -35,6 +35,7 @@ def reference_predictions(test, folder, name, cols, args):
     return merged.diverse_full_direct.to_numpy()
 
 def interval(diff,profiles,seed,nboot):
+    """95% bootstrap interval of the median difference, resampling source profiles."""
     groups=[diff.loc[idx].to_numpy() for idx in profiles.groupby(profiles).groups.values()]
     n=len(groups)
     if n<2: return np.nan,np.nan
@@ -43,6 +44,7 @@ def interval(diff,profiles,seed,nboot):
     return np.quantile(vals,[.025,.975])
 
 def main():
+    """Retrain without one feature block at a time and compare errors on held-out profiles."""
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--grid',type=Path,default=tr.SIM/'robust_data'/'grid'); p.add_argument('--out',type=Path,default=tr.SIM/'robust_data'/'feature_ablation')
     p.add_argument('--canonical-run',type=Path,default=tr.SIM/'robust_data'/'learning_v1'); p.add_argument('--rich-run',type=Path,default=tr.SIM/'robust_data'/'learning_v2_rich')

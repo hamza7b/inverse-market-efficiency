@@ -1,7 +1,7 @@
 """Evaluate teammate's 70-col RICH_COLUMNS schema, GBT/GRU CV tuning, stats tests, and LOBO ablation.
 
 Pure-Python counterpart to `enriched/notebooks/ml.ipynb`: runs 2-stage 5-fold GroupKFold CV
-strictly inside Split 0's training games, evaluates 7 models across the 50 canonical splits,
+strictly inside Split 0's training games (which appear in the test sets of other splits), evaluates 7 models across the 50 canonical splits,
 computes paired 89-game clustered and 50-split Wilcoxon + bootstrap significance tests,
 runs 50-split LOBO block ablations, and writes CSV/JSON tables and 300-DPI PNG figures under
 `enriched/results/`.
@@ -55,6 +55,7 @@ N_JOBS = min(8, os.cpu_count() or 4)
 
 
 def block_of(col: str) -> str:
+    """Feature block of a column name."""
     if col.startswith("canonical_"):
         return "Canonical"
     if col.startswith("waiting_"):
@@ -93,6 +94,7 @@ def pack_round_sequences(data: pd.DataFrame, med: np.ndarray, iqr: np.ndarray, y
 
 
 def _safe_wilcoxon(diff: np.ndarray) -> float:
+    """Wilcoxon p-value, 1 if all differences are zero."""
     if len(diff) == 0 or np.all(diff == 0):
         return 1.0
     _, p_val = wilcoxon(diff, alternative="two-sided", zero_method="wilcox")
@@ -100,6 +102,7 @@ def _safe_wilcoxon(diff: np.ndarray) -> float:
 
 
 def run_paired_tests(contrasts, game_store, split_store, n_boot: int = 2000) -> pd.DataFrame:
+    """Game and split level paired tests with bootstrap intervals."""
     rng = np.random.default_rng(42)
     rows = []
     for chal, ref in contrasts:
@@ -123,6 +126,7 @@ def run_paired_tests(contrasts, game_store, split_store, n_boot: int = 2000) -> 
 
 
 def parse_args() -> argparse.Namespace:
+    """Command-line options."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
         "--smoke",
@@ -139,6 +143,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    """Tune, evaluate and compare the 70-feature models and write tables and figures."""
     args = parse_args()
     smoke = bool(args.smoke)
     t_all = time.perf_counter()
@@ -441,6 +446,7 @@ def main() -> None:
     split0_store, split0_gbt_models = {}, None
 
     def record_model_results(name: str, eval_rows_out):
+        """Store bucket, split and game errors of one model."""
         rds_l, nds_l, ac_l, aa_l = [], [], [], []
         sp_c = np.zeros(len(splits), dtype=float)
         sp_a = np.zeros(len(splits), dtype=float)
