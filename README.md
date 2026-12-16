@@ -11,15 +11,16 @@ Asikis and Nax ([arXiv:2604.18130](https://arxiv.org/abs/2604.18130)) train mode
 | II-A (what the model is), Figure 1 | III, Figure 1 |
 | II-B (sign of the correction), Tables I, II | IV, Tables I, II |
 | II-C (failure to transfer) | V |
-| II-D, II-E (what transfers, when a correction helps), Tables III, IV, VI | VI, Table III |
-| III-A to III-C (simulator), Tables VII to IX | Appendix B, Tables V to VII |
-| III-D, VI-A (heterogeneous training, enriched features) | VIII |
+| II-D, II-E (what transfers, when a correction helps), Tables III, IV, VI | VI, Table III (and Appendix F, Table XVI) |
+| III-A to III-C (simulator), Tables VII to IX | Appendix C, Tables VI to VIII |
+| III-D, VI-A (heterogeneous training, enriched features) | VIII (and Appendix F, Table XV) |
 | IV (limits of the efficiency target) | VIII (Limits) |
 | V (Kalshi), Table XV | VII, Table IV |
-| VI-C (GRU) | VIII |
-| App. A-A to A-C (robustness), Tables XVII to XX | Appendix D, Tables X to XIII |
-| App. A-D (shading grid and dial), Tables XXI, XXII | Appendix C, Tables VIII, IX |
-| App. A-E (cross-validation design) | Appendix E |
+| VI-C (GRU) | VIII (and Appendix F, Table XV, Figure 3) |
+| data overview (`data_overview/`) | Appendix B, Table V, Figure 2 |
+| App. A-A to A-C (robustness), Tables XVII to XX | Appendix E, Tables XI to XIV |
+| App. A-D (shading grid and dial), Tables XXI, XXII | Appendix D, Tables IX, X |
+| App. A-E (cross-validation design) | Appendix G, Table XVII |
 
 Parts of the extended report that are not in the submitted one (for example Kalshi Tables XIII, XIV, XVI, the hidden-book Table X and the interval results of VI-B) are still produced by the steps listed below.
 
