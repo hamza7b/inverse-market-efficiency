@@ -31,6 +31,7 @@ K = ["treatment", "game", "round"]
 
 
 def med(x, mask=None):
+    """Median ignoring NaN, optionally on a row mask; None if nothing is finite."""
     x = np.asarray(x, float)
     if mask is not None:
         x = x[np.asarray(mask)]
@@ -38,6 +39,7 @@ def med(x, mask=None):
 
 
 def market_check(orders, snaps, live):
+    """Descriptive statistics of a simulated market (traders, offers, trades, efficiency, overlap)."""
     g = orders.groupby(K)
     real = orders[orders["id"] < 10000]
     both = (live[BUY_COLS[-1]] > 0) & (live[SELL_COLS[0]] > 0)
@@ -53,6 +55,7 @@ def market_check(orders, snaps, live):
 
 
 def score(cfg, models):
+    """Simulate one scenario and return the median error of every model and simple guess."""
     orders, snaps = simulate(cfg)
     feats = {}
     for kind in ("running", "live"):
@@ -85,6 +88,7 @@ def score(cfg, models):
 
 
 def main():
+    """Score the scenarios named on the command line (default: all) and write JSON and CSV tables."""
     OUT.mkdir(exist_ok=True)
     models = {}
     for kind, path in MODELS.items():

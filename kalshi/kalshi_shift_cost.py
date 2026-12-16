@@ -16,6 +16,7 @@ B, SEED = 1000, 0
 
 
 def main():
+    """Brier and log loss cost of adding the lab model's constant to the mid, by minute."""
     df = pd.read_csv(os.path.join(OUT, "panel_minutes.csv"))
     df = df[df.mid.notna()]
     rng = np.random.default_rng(SEED)

@@ -38,6 +38,7 @@ CACHE = Path("model_cache/ikica_full_models.pkl")
 
 
 def fitted_models():
+    """Return (feature names, lab models fitted on all of Ikica et al.), cached on disk."""
     tad = le.load_ikica()
     feats = le.feature_cols(tad)
     if CACHE.exists():
@@ -53,6 +54,7 @@ def fitted_models():
 
 
 def predict(df, feats, models):
+    """Apply the lab models to Kalshi features; prices are returned on the 0 to 1 scale."""
     rlm_per_round, cemh_per_nd, gbt_cep, gbt_ae = models
     X = df[feats].to_numpy(float)
     Xn, med, iqr = normalize_feats(X, le.MIN_Q, le.MAX_Q)
@@ -67,10 +69,12 @@ def predict(df, feats, models):
 
 
 def brier(p, y):
+    """Brier score of probabilities clipped to [0, 1]."""
     return float(np.mean((np.clip(p, 0, 1) - y) ** 2))
 
 
 def summarise(df, pred):
+    """Compare model prices with the mid: gap, spread, forward signal and Brier score."""
     mid = df["mid"].to_numpy() / PRICE_SCALE
     spread = df["spread"].to_numpy() / PRICE_SCALE
     last = df["realized_price"].to_numpy() / PRICE_SCALE
@@ -104,6 +108,7 @@ def summarise(df, pred):
 
 
 def main():
+    """Apply the lab models to every Kalshi feature file and save predictions and summary."""
     OUT.mkdir(exist_ok=True)
     feats, models = fitted_models()
     summary = {}

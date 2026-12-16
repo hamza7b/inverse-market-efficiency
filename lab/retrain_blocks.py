@@ -43,6 +43,7 @@ RUN_COLS = BUY_COLS + SELL_COLS
 
 
 def _q(v):
+    """Deciles of the values; zeros if there are none."""
     return np.quantile(v, QUANTS) if len(v) else np.zeros(len(QUANTS))
 
 
@@ -87,6 +88,7 @@ def ikica_executed():
 
 
 def ikica_sets():
+    """Feature sets on the training lab, plus the largest rebuild difference from the paper's."""
     _, tad = load()
     paper = prep(tad)
     blocks = {"running": prep(build("running")), "live": prep(build("live")),
@@ -109,12 +111,14 @@ def ikica_sets():
 
 
 def feat_cols(d):
+    """Names of the order-book quantile columns in a feature set."""
     return [c for c in d.columns if c.split("_")[0] in ("running", "live", "run", "exec")
             and "_bid_quant_" in c]
 
 
 # ---------------------------------------------------------------- Part A
 def cv_lab(d):
+    """Cross-validate the paper's models by market on one feature set; errors by bucket."""
     feats = feat_cols(d)
     folds = fold_ids(d)
     preds = []
@@ -137,6 +141,7 @@ def cv_lab(d):
 
 # ---------------------------------------------------------------- Lin blocks
 def lin_orders():
+    """Load the Lin et al. orders and work out when each one leaves the waiting book."""
     ob = pd.read_csv(le.LIN_DIR / "Lin_orderBook_processed.csv")
     ob = ob.dropna(subset=["bid"]).copy()
     ob["side"] = ob["side"].str.lower()
@@ -158,6 +163,7 @@ def lin_orders():
 
 
 def lin_blocks():
+    """Build running, waiting and executed quantile blocks for the Lin data, cached."""
     f = CACHE / "lin_blocks.ft"
     if f.exists():
         return pd.read_feather(f)
@@ -200,11 +206,13 @@ def lin_blocks():
 
 
 def lin_block(lb, kind, prefix):
+    """Select one Lin block and rename its columns to match the training prefix."""
     cols = [c.replace("running_", kind + "__", 1) for c in RUN_COLS]
     return lb[cols].set_axis([c.replace("running_", prefix + "_", 1) for c in RUN_COLS], axis=1)
 
 
 def lin_sets(lb, paper_lin):
+    """Assemble the Lin feature sets that mirror the training-lab sets."""
     base = lb[[c for c in lb.columns if "__" not in c]]
     L = lambda kind: lin_block(lb, kind, "live")
     return {
@@ -221,6 +229,7 @@ def lin_sets(lb, paper_lin):
 
 # ---------------------------------------------------------------- main
 def main():
+    """Run the lab cross-validation and the Lin transfer for every feature set; save tables."""
     OUT.mkdir(exist_ok=True)
     summary = {"notes": {}}
     t0 = time.time()

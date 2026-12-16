@@ -34,6 +34,7 @@ KEYS = ["treatment", "game", "round"]
 
 
 def _quants(values):
+    """Decile features of a list of quotes; zeros if the list is empty, as in the paper."""
     if len(values) == 0:
         return np.zeros(len(QUANTS))  # same fallback as calc_quantile_feats
     return np.quantile(values, QUANTS)
@@ -70,12 +71,14 @@ def recompute(orders, tad, kind):
 
 
 def load():
+    """Load the paper's orders and time-aggregated snapshots."""
     orders = pd.read_feather(PREP / "original_df.ft")
     tad = pd.read_feather(PREP / "time_aggregate_dataset.ft").reset_index(drop=True)
     return orders, tad
 
 
 def build(kind):
+    """Snapshot features of the given kind (running or live), cached on disk."""
     CACHE.mkdir(exist_ok=True)
     f = CACHE / f"ikica_{kind}.ft"
     if f.exists():
@@ -88,6 +91,7 @@ def build(kind):
 
 
 def check():
+    """Check that rebuilt features match the shipped ones and report crossed books."""
     _, tad = load()
     run = build("running")
     diff = np.abs(run[BUY_COLS + SELL_COLS].to_numpy() - tad[BUY_COLS + SELL_COLS].to_numpy())

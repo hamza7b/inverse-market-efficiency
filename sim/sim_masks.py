@@ -34,6 +34,7 @@ K = ["treatment", "game", "round"]
 
 
 def apply_mask(orders, kind, v, rng):
+    """Return the order book with traders or orders hidden; v is the share kept visible."""
     if kind == "none":
         return orders
     if kind == "hide_traders":
@@ -44,11 +45,13 @@ def apply_mask(orders, kind, v, rng):
 
 
 def med(x, sel):
+    """Median of the selected rows, ignoring NaN."""
     x = np.asarray(x, float)[sel]
     return float(np.nanmedian(x)) if np.isfinite(x).any() else np.nan
 
 
 def run_one(orders, snaps, kind, v, seed, models):
+    """Errors of models and simple guesses for one mask, visibility level and seed."""
     rng = np.random.default_rng(1000 * seed + int(100 * v) + (0 if kind != "delete_orders" else 7))
     mo = apply_mask(orders, kind, v, rng)
     ce_t = snaps["ce_round"].to_numpy(float)
@@ -86,6 +89,7 @@ def run_one(orders, snaps, kind, v, seed, models):
 
 
 def main():
+    """Run every missing (mask, level, seed) combination, then summarise. Saved rows are reused."""
     n_seeds = int(sys.argv[1]) if len(sys.argv) > 1 else 5
     models = {}
     for kind, path in MODELS.items():
@@ -107,6 +111,7 @@ def main():
 
 
 def summarize(df):
+    """Average over seeds and write the mask tables and figure."""
     cols = ["visible_order_share", "CE_gbt_paper", "CE_gbt_live", "CE_visible_mid", "CE_last",
             "CE_gbt_paper_mid_rows", "CE_gbt_live_mid_rows",
             "AE_gbt_live", "AE_rlm_live", "AE_naive1", "share_with_visible_mid"]

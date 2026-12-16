@@ -58,6 +58,7 @@ def load_results(tickers):
 
 
 def convert_market(meta, books_dir, trades_dir, trader, block_size, max_levels, price_scale):
+    """Turn one market's recorded books and trades into one feature row per second."""
     t = meta["ticker"]
     polls = read_polls(books_dir / f"{t}.jsonl.gz")
     if not polls:
@@ -112,6 +113,7 @@ def convert_market(meta, books_dir, trades_dir, trader, block_size, max_levels, 
 
 def convert(series="KXBTC15M", books="kalshi_books", trades="kalshi_trades", trader="level",
             block_size=100.0, max_levels=None, price_scale=100.0, min_coverage=0.95):
+    """Convert every market of a series, dropping those recorded less than min_coverage."""
     books_dir, trades_dir = Path(books) / series, Path(trades) / series
     metas = {}
     for line in open(books_dir / "markets.jsonl"):
@@ -139,6 +141,7 @@ def convert(series="KXBTC15M", books="kalshi_books", trades="kalshi_trades", tra
 
 
 def main():
+    """Command-line entry point: convert the recordings and write a parquet file."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--series", default="KXBTC15M")
     ap.add_argument("--trader", default="level", choices=["level", "block"])

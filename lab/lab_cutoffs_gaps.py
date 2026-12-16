@@ -28,11 +28,13 @@ print(cut.round(2).to_string(index=False))
 
 # ---- gaps
 def mid_of(d, buy, sell):
+    """Midpoint of the chosen bid and ask columns; NaN if a side is empty."""
     b, s = d[buy].to_numpy(float), d[sell].to_numpy(float)
     return np.where((b > 0) & (s > 0), (b + s) / 2, np.nan)
 
 out = []
 def add(data, book, ref, mid, unit):
+    """Append the gap between reference price and midpoint for one dataset."""
     ok = np.isfinite(mid) & np.isfinite(ref) & (ref > 0)
     gap, rel = ref[ok] - mid[ok], 100 * (ref[ok] - mid[ok]) / ref[ok]
     out.append(dict(data=data, book=book, snapshots=int(ok.sum()), median_gap=np.median(gap), unit=unit,

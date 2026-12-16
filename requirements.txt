@@ -13,3 +13,5 @@ requests==2.34.2
 lz4==4.4.5
 # Only for the GRU in enriched/ (version not recorded)
 torch>=2.0
+# Optional, not installed by this file: OMIEData (only electricity/scripts/fetch_omie_day_ahead.py,
+# which downloads day-ahead prices; version not recorded).

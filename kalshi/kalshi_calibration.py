@@ -19,6 +19,7 @@ RAW = os.path.join(OUT, "raw")
 
 
 def get(path, tries=5):
+    """GET a JSON reply from the Kalshi API, retrying on rate limits and network errors."""
     for k in range(tries):
         try:
             req = urllib.request.Request(API + path, headers=HEADERS)
@@ -35,10 +36,12 @@ def get(path, tries=5):
 
 
 def ts(s):
+    """Unix seconds of an ISO-8601 time."""
     return int(dt.datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp())
 
 
 def list_markets():
+    """Settled markets of the series closed within the last DAYS_BACK days."""
     stop = time.time() - DAYS_BACK * 86400
     rows, cursor = [], ""
     while True:
@@ -54,6 +57,7 @@ def list_markets():
 
 
 def download():
+    """Save the market list and one-minute candles; existing files are skipped."""
     os.makedirs(RAW, exist_ok=True)
     mk = list_markets()
     with open(os.path.join(OUT, "markets.json"), "w") as f:
@@ -74,6 +78,7 @@ def download():
 
 
 def num(c, side):
+    """Closing value of one side of a candle, or None if absent."""
     try:
         v = c[side]["close_dollars"]
         return None if v is None else float(v)
@@ -82,6 +87,7 @@ def num(c, side):
 
 
 def build_panel():
+    """One row per market and checkpoint minute with mid, last trade and outcome."""
     mk = json.load(open(os.path.join(OUT, "markets.json")))
     rows = []
     for m in mk:
@@ -111,6 +117,7 @@ def build_panel():
 
 
 def logit_fit(p, y):
+    """Logistic regression of the outcome on the logit of the price."""
     import statsmodels.api as sm
     p = np.clip(p, 0.01, 0.99)
     X = sm.add_constant(np.log(p / (1 - p)))
@@ -119,6 +126,7 @@ def logit_fit(p, y):
 
 
 def analyze():
+    """Calibration and Brier score by checkpoint; writes tables, summary and figure."""
     import matplotlib; matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     df = build_panel()

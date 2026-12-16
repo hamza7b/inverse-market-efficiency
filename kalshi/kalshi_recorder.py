@@ -51,12 +51,14 @@ RESULT_DELAY = 180  # seconds after close before asking for the settled result
 
 
 def get(path, timeout=10):
+    """GET a JSON reply from the Kalshi API."""
     req = urllib.request.Request(API + path, headers=HEADERS)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.load(r)
 
 
 def parse_ts(s):
+    """Parse an ISO-8601 time."""
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
@@ -73,6 +75,7 @@ def current_market(series):
 
 
 def to_pairs(levels):
+    """Convert book levels to [price, size] floats."""
     return [[float(p), float(s)] for p, s in (levels or [])]
 
 
@@ -149,6 +152,7 @@ def compress(path):
 
 
 def record(series, out_dir, minutes, interval, spot):
+    """Poll the open market's book until stopped, one file per market, and fetch results."""
     out = Path(out_dir) / series
     out.mkdir(parents=True, exist_ok=True)
     stop_at = time.time() + minutes * 60 if minutes else None
@@ -234,6 +238,7 @@ def record(series, out_dir, minutes, interval, spot):
 
 
 def main():
+    """Parse options, take the single-recorder lock and start recording."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--series", default="KXBTC15M")
     ap.add_argument("--out", default="kalshi_books")
@@ -245,6 +250,7 @@ def main():
     # Stop cleanly on kill (SIGTERM) and Ctrl+C. Background jobs ignore SIGINT
     # unless it is set back here.
     def _stop(signum, frame):
+        """Turn a stop signal into KeyboardInterrupt so files are closed cleanly."""
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM, _stop)
     signal.signal(signal.SIGINT, _stop)

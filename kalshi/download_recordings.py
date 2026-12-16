@@ -23,6 +23,7 @@ TARGET = ROOT / "kalshi_recordings_2026-12.zip"
 
 
 def sha256(path):
+    """SHA-256 of a file, read in blocks."""
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for block in iter(lambda: f.read(1 << 20), b""):
@@ -31,6 +32,7 @@ def sha256(path):
 
 
 def main():
+    """Download the recordings archive if absent, check its hash and unpack it."""
     if not URL:
         sys.exit("The download link is not set yet (URL in kalshi/download_recordings.py).")
     if not TARGET.exists():

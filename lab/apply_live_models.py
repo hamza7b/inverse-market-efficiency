@@ -26,6 +26,7 @@ CACHE = Path("model_cache/ikica_live_models.pkl")
 
 
 def live_models():
+    """Return (feature names, models fitted on waiting-only features), cached on disk."""
     d = prep(build("live"))
     feats = le.feature_cols(d)
     if CACHE.exists():
@@ -41,6 +42,7 @@ def live_models():
 
 
 def main():
+    """Apply the waiting-only models to the Kalshi and Polymarket features and save summaries."""
     feats, models = live_models()
 
     ks = {}

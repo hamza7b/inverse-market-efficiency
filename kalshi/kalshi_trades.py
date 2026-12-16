@@ -25,6 +25,7 @@ HEADERS = {"User-Agent": "research-client", "Accept": "application/json"}
 
 
 def get(path, tries=8):
+    """GET a JSON reply from the Kalshi API, retrying on rate limits and network errors."""
     for k in range(tries):
         try:
             req = urllib.request.Request(API + path, headers=HEADERS)
@@ -41,6 +42,7 @@ def get(path, tries=8):
 
 
 def trades_for(ticker, historical):
+    """All trades of one market, following the pagination cursor."""
     base = "/historical/trades" if historical else "/markets/trades"
     rows, cursor = [], ""
     while True:
@@ -53,6 +55,7 @@ def trades_for(ticker, historical):
 
 
 def to_frame(rows):
+    """Convert raw trades to a time-sorted table."""
     df = pd.DataFrame({
         "ts": pd.to_datetime([r["created_time"] for r in rows], utc=True, format="ISO8601"),
         "yes_price": [float(r["yes_price_dollars"]) for r in rows],
@@ -67,6 +70,7 @@ def to_frame(rows):
 
 
 def main():
+    """Download the trades of every recorded market; existing files are skipped."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--series", default="KXBTC15M")
     ap.add_argument("--books", default="kalshi_books")
@@ -83,6 +87,7 @@ def main():
     cutoff_ts = cutoff
 
     def one(t):
+        """Download one finished market's trades and return a status line."""
         f = out / f"{t}.parquet"
         if f.exists():
             return f"{t}: already downloaded"
@@ -98,6 +103,7 @@ def main():
                 f"result {m.get('result')}")
 
     def safe(t):
+        """Run one() and report a failure instead of stopping the other downloads."""
         try:
             return one(t)
         except Exception as e:

@@ -28,17 +28,20 @@ N_FOLDS = 5
 
 
 def prep(d):
+    """Keep static treatments, rounds 1 to 5 and the first 120 seconds."""
     d = d[~d["treatment"].isin(le.DYNAMIC_TREATMENTS)]
     return d.query("round <= 5 and time <= 120").reset_index(drop=True)
 
 
 def fold_ids(d, k=N_FOLDS, seed=0):
+    """Assign each row a fold so that all rows of a (treatment, game) share it."""
     markets = d[["treatment", "game"]].drop_duplicates().sample(frac=1, random_state=seed)
     markets["fold"] = np.arange(len(markets)) % k
     return d.merge(markets, on=["treatment", "game"], how="left")["fold"].to_numpy()
 
 
 def predict(te, feats, models):
+    """Apply the four fitted lab models; returns efficiency and price predictions per row."""
     rlm_per_round, cemh_per_nd, gbt_cep, gbt_ae = models
     Xn, med, iqr = normalize_feats(te[feats].to_numpy(float), le.MIN_Q, le.MAX_Q)
     p = pd.DataFrame(index=te.index)
@@ -58,10 +61,12 @@ def predict(te, feats, models):
 
 
 def ape(pred, tgt):
+    """Absolute percentage error as a fraction; NaN where the target is not positive."""
     return np.where(tgt > 0, np.abs(pred - tgt) / tgt, np.nan)
 
 
 def buckets(df, col):
+    """Median error overall and by round and deal count."""
     q = lambda s: float(np.nanmedian(df.loc[s, col])) if s.any() else None
     r, nd = df["round"], df["n_unique_deals_round"]
     return {"overall": q(df[col].notna()),
@@ -72,6 +77,7 @@ def buckets(df, col):
 
 
 def main():
+    """Cross-validate running and waiting-only features by market and save predictions and errors."""
     OUT.mkdir(exist_ok=True)
     summary = {}
     for kind in ("running", "live"):

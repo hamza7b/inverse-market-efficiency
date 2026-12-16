@@ -30,6 +30,7 @@ SEED = 0
 
 
 def get(url, tries=6):
+    """GET a JSON reply, retrying on network errors."""
     for k in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=30) as r:
@@ -41,10 +42,12 @@ def get(url, tries=6):
 
 
 def ts(s):
+    """Unix seconds of an ISO-8601 time."""
     return int(dt.datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp())
 
 
 def markets():
+    """Settled markets that have a result and a saved candle file."""
     mk = json.load(open(os.path.join(CAL, "markets.json")))
     return [m for m in mk if m["result"] in ("yes", "no")
             and os.path.exists(os.path.join(CAL, "raw", m["ticker"] + ".json"))]
@@ -52,6 +55,7 @@ def markets():
 
 # ---------------------------------------------------------------- fetch
 def fetch_strikes(mk):
+    """Download the strike and settlement value of each market."""
     want = {m["ticker"] for m in mk}
     lo = min(ts(m["close_time"]) for m in mk) - 60
     hi = max(ts(m["close_time"]) for m in mk) + 60
@@ -76,6 +80,7 @@ def fetch_strikes(mk):
 
 
 def fetch_spot(mk):
+    """Download Coinbase BTC-USD one-minute candles covering all markets."""
     lo = min(ts(m["open_time"]) for m in mk) - 6 * 3600   # buffer for the trailing vol window
     hi = max(ts(m["close_time"]) for m in mk) + 60
     rows, start = [], lo
@@ -94,6 +99,7 @@ def fetch_spot(mk):
 
 
 def fetch():
+    """Download the strikes and the spot prices."""
     mk = markets()
     fetch_strikes(mk)
     fetch_spot(mk)
@@ -101,6 +107,7 @@ def fetch():
 
 # ---------------------------------------------------------------- panel
 def num(c, side):
+    """Closing value of one side of a candle, or None if absent."""
     try:
         v = c[side]["close_dollars"]
         return None if v is None else float(v)
@@ -109,6 +116,11 @@ def num(c, side):
 
 
 def build_panel():
+    """Per market and minute: outcome, mid, spot, strike, volatility and option value.
+
+    Returns (panel, one row per market for the proxy check, number of missing spot minutes).
+    Volatility uses only past returns.
+    """
     mk = markets()
     sk = json.load(open(STRIKES))
     sp = pd.read_csv(SPOT).set_index("time")
@@ -159,6 +171,7 @@ def build_panel():
 
 # ---------------------------------------------------------------- scores
 def logit(p, eps=0.01):
+    """Log-odds of p, clipped to [eps, 1 - eps]."""
     p = np.clip(p, eps, 1 - eps)
     return np.log(p / (1 - p))
 
@@ -199,6 +212,7 @@ def murphy(p, y, nbins=10):
 
 
 def scores(p, y):
+    """Brier score, log loss and calibration slope and intercept."""
     q = np.clip(p, 1e-3, 1 - 1e-3)
     a, b = logit_slope(logit(p), y.astype(float))
     return dict(brier=np.mean((p - y) ** 2),
@@ -207,6 +221,7 @@ def scores(p, y):
 
 
 def ci(x):
+    """2.5th and 97.5th percentiles of the finite values."""
     x = np.asarray(x, float)
     x = x[np.isfinite(x)]
     return (np.percentile(x, 2.5), np.percentile(x, 97.5)) if len(x) else (np.nan, np.nan)
@@ -214,6 +229,7 @@ def ci(x):
 
 # ---------------------------------------------------------------- analyses
 def analysis_calibration(df, rng):
+    """Murphy decomposition and calibration slope of the mid by minute, with bootstrap intervals."""
     out = []
     for k in MINUTES:
         d = df[(df.minute == k) & df.mid.notna()]
@@ -244,6 +260,7 @@ def analysis_calibration(df, rng):
 
 
 def analysis_option(df, rng):
+    """Compare the option value with the mid by minute, with paired bootstrap intervals."""
     out = []
     for k in MINUTES:
         d = df[(df.minute == k) & df.option.notna()]
@@ -274,6 +291,7 @@ def analysis_option(df, rng):
 
 
 def proxy_check(mr):
+    """How well Coinbase reproduces the settlement result and value."""
     m = mr.dropna(subset=["cb_close_avg"])
     agree_avg = np.mean((m.cb_close_avg >= m.K).astype(int) == m.y)
     agree_close = np.mean((m.cb_close >= m.K).astype(int) == m.y)
@@ -293,6 +311,7 @@ def proxy_check(mr):
 
 
 def figures(cal, opt):
+    """Plot calibration by minute and option value against the mid."""
     import matplotlib; matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     # Figure 1: Murphy decomposition and calibration slope of the Kalshi mid
@@ -332,6 +351,7 @@ def figures(cal, opt):
 
 
 def analyze():
+    """Run all minute-by-minute analyses and write tables and figures."""
     os.makedirs(OUT, exist_ok=True)
     df, mr, n_gap = build_panel()
     df.to_csv(os.path.join(OUT, "panel_minutes.csv"), index=False)

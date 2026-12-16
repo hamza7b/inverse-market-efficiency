@@ -37,6 +37,7 @@ def features(panel):
 
 
 def main():
+    """Score the lab models when given different numbers of book levels per side."""
     OUT.mkdir(parents=True, exist_ok=True)
     panel = pd.read_parquet(BASE / "panel_features.parquet").reset_index(drop=True)
     old = pd.read_csv(BASE / "panel_minutes.csv")

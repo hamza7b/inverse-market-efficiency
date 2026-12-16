@@ -69,6 +69,7 @@ def _run_task(task: tuple[float, int]) -> dict:
 
 
 def nanmedian_safe(values: np.ndarray) -> float | None:
+    """Median of the finite values, rounded to 4 digits; None if there are none."""
     finite_mask = np.isfinite(values)
     return round(float(np.median(values[finite_mask])), 4) if finite_mask.any() else None
 
@@ -253,6 +254,7 @@ def plot_dial_curves(summary_df: pd.DataFrame, output_path: Path) -> plt.Figure:
 
 
 def _fmt_pp(value: float | None) -> str:
+    """Format a difference in percentage points for the progress line."""
     return f"{value:+.2f}pp" if value is not None else "nan"
 
 
@@ -267,6 +269,7 @@ def _fmt_duration(seconds: float) -> str:
 
 
 def _record_progress(done_count: int, total_count: int, metrics: dict, elapsed_secs: float) -> str:
+    """Build the progress line for one finished (weight, seed) task, with an ETA."""
     eta_secs = elapsed_secs * (total_count - done_count) / done_count if done_count else 0.0
     return (
         f"[{done_count}/{total_count} | elapsed {_fmt_duration(elapsed_secs)}, "
@@ -278,6 +281,11 @@ def _record_progress(done_count: int, total_count: int, metrics: dict, elapsed_s
 
 
 def main() -> None:
+    """Score every missing (common weight, seed) pair, then write the summary tables and figure.
+
+    Arguments (command line): number of seeds, number of worker processes. Pairs already
+    saved in the results JSON are reused, not recomputed.
+    """
     RESULTS_DIR.mkdir(exist_ok=True)
     n_seeds = int(sys.argv[1]) if len(sys.argv) > 1 else 1
     n_workers = int(sys.argv[2]) if len(sys.argv) > 2 else min(6, os.cpu_count() or 1)

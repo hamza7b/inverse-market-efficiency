@@ -23,6 +23,7 @@ OUT = Path("kalshi/results/models_eval")
 
 
 def main():
+    """Compare model gaps with trading cost by minute, and score buying at the ask after fees."""
     d = pd.read_csv(OUT / "panel_minutes.csv")
     d = d[d.mid.notna()].copy()
     d["cost_c"] = (d.spread / 2 + FEE * d.mid * (1 - d.mid)) * 100

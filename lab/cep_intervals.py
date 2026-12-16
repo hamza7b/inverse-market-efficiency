@@ -32,6 +32,7 @@ ALPHAS = (0.1, 0.9)
 
 
 def fit(X, y, alpha, size):
+    """Fit one CatBoost quantile model, with the paper's grid or a fixed bigger setting."""
     common = dict(loss_function=f"Quantile:alpha={alpha}", boost_from_average=True,
                   task_type="CPU", verbose=False, random_seed=0, allow_writing_files=False)
     if size == "bigger":
@@ -60,6 +61,7 @@ def run(train, test, feats, size):
 
 
 def score(p):
+    """Coverage, miss direction and width of the price intervals."""
     p = p[p["ce"] > 0]
     return pd.Series({
         "n": len(p),
@@ -72,6 +74,7 @@ def score(p):
 
 
 def main():
+    """Fit 10th and 90th percentile models (leave one treatment out, and Lin transfer) and summarise."""
     OUT.mkdir(parents=True, exist_ok=True)
     sets, _ = ikica_sets()
     lin = lin_sets(lin_blocks(), le.assemble_lin_dataset())

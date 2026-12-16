@@ -33,13 +33,15 @@ python reproduce.py --run --slow    # also model fitting and simulations (hours)
 
 Each step writes into the `results/` folder of its part, and `reproduce.py` reports whether the new output is identical to the committed one. Logs are written to `logs/`. Every part lists its steps in `<folder>/reproduce_steps.py`.
 
+**Simulator steps reuse saved runs.** `sim_seeds`, `sim_masks` and `sim_common_value_dial` resume from the runs already saved in `sim/results/` (`seeds.json`, `masks_all.csv`, `common_value_dial.json`), so they finish in seconds and only rebuild the summaries. To recompute from scratch, delete those three files first and run the steps again (much longer). Recomputing one seed of every scenario with `sim_seeds.py 1` takes about two minutes and reproduced the saved scores exactly.
+
 To browse the results without running anything, open [`report_tables.ipynb`](report_tables.ipynb) (simulator, laboratory and Kalshi parts): it reads the committed result files and explains every table.
 
 ## Setup
 
 1. Python 3.10 and the packages in `requirements.txt` (`pip install -r requirements.txt`). Jupyter is needed only for the notebook.
 
-   **Environment.** `requirements.txt` is the single environment for the whole repository (exact versions); the paper's models and the `sim/`, `lab/` and `kalshi/` steps reproduce the committed results with it. The two OMIE steps of `electricity/` (`omie_zero_shot`, `omie_adaptive`) were produced with a newer stack (Python 3.14, listed in `docs/requirements-electricity-shading-environment.txt`); with `requirements.txt` they match the saved results up to small last-digit differences (for example a win fraction of 0.47 against 0.48). PyTorch is needed only for the GRU in `enriched/`.
+   **Environment.** `requirements.txt` is the single environment for the whole repository (exact versions); the paper's models and the `sim/`, `lab/` and `kalshi/` steps reproduce the committed results with it. The two OMIE steps of `electricity/` (`omie_zero_shot`, `omie_adaptive`) were produced with a newer stack (Python 3.14, listed in `docs/requirements-electricity-shading-environment.txt`); with `requirements.txt` two columns differ slightly (`win_fraction` by about one contract, for example 0.47 against 0.48, and `spearman_rho` by less than 0.001). The check allows exactly these two and prints a note; every other column must match. PyTorch is needed only for the GRU in `enriched/`.
 2. The code and data of the paper, at the commit we used, in `inverse_experimental_markets-main/`:
    ```bash
    git clone https://github.com/asikist/inverse_experimental_markets.git inverse_experimental_markets-main

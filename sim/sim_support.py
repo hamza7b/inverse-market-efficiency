@@ -21,6 +21,7 @@ SELL_COLS = [f"running_seller_bid_quant_{s}" for s in QUANT_SUFFIX]
 
 
 def _quants(values):
+    """Decile features of a list of quotes; zeros if the list is empty, as in the paper."""
     if len(values) == 0:
         return np.zeros(len(QUANTS))  # same fallback as the paper's calc_quantile_feats
     return np.quantile(values, QUANTS)
@@ -61,12 +62,14 @@ def recompute(orders, tad, kind):
 
 
 def load():
+    """Load the paper's orders and time-aggregated snapshots."""
     orders = pd.read_feather(PREP / "original_df.ft")
     tad = pd.read_feather(PREP / "time_aggregate_dataset.ft").reset_index(drop=True)
     return orders, tad
 
 
 def build(kind):
+    """Snapshot features of the given kind (running or live), cached on disk."""
     CACHE.mkdir(exist_ok=True)
     f = CACHE / f"ikica_{kind}.ft"
     if f.exists():
@@ -79,11 +82,13 @@ def build(kind):
 
 
 def prep(d):
+    """Keep static treatments, rounds 1 to 5 and the first 120 seconds."""
     d = d[~d["treatment"].isin(le.DYNAMIC_TREATMENTS)]
     return d.query("round <= 5 and time <= 120").reset_index(drop=True)
 
 
 def predict(te, feats, models):
+    """Apply the four fitted lab models; returns efficiency and price predictions per row."""
     rlm_per_round, cemh_per_nd, gbt_cep, gbt_ae = models
     Xn, med, iqr = normalize_feats(te[feats].to_numpy(float), le.MIN_Q, le.MAX_Q)
     p = pd.DataFrame(index=te.index)
@@ -103,5 +108,6 @@ def predict(te, feats, models):
 
 
 def ape(pred, tgt):
+    """Absolute percentage error as a fraction; NaN where the target is not positive."""
     return np.where(tgt > 0, np.abs(pred - tgt) / tgt, np.nan)
 

@@ -60,6 +60,7 @@ BLOCK = 100.0                      # contracts per unit in the size-weighted var
 
 # ---------------------------------------------------------------- panel
 def load_spot():
+    """Recorded spot mid prices as (times in ms, prices)."""
     rows = []
     for f in sorted(glob.glob(str(BOOKS / "spot_*.jsonl"))):
         if Path(f).name.startswith("._"):
@@ -75,11 +76,13 @@ def load_spot():
 
 
 def spot_at(st, sp, t_ms):
+    """Latest spot price at time t_ms, or NaN if too old."""
     i = np.searchsorted(st, t_ms, side="right") - 1
     return sp[i] if i >= 0 and t_ms - st[i] <= MAX_STALE_MS else np.nan
 
 
 def q_level(prices, sizes, size_weighted):
+    """Quantile features of one book side, counting levels or size blocks."""
     n = counts(sizes, "block" if size_weighted else "level", BLOCK)
     return quantiles(dict(zip(prices, n)))
 
@@ -96,6 +99,7 @@ def q_trades(px, size, size_weighted):
 
 
 def build_panel():
+    """Features and outcome for each recorded market and minute; returns (panel, info)."""
     metas = {}
     for line in open(BOOKS / "markets.jsonl"):
         m = json.loads(line)
@@ -177,6 +181,7 @@ def build_panel():
 
 # ---------------------------------------------------------------- lab models
 def lab_predictions(df):
+    """Probabilities from the two lab models, with 10 levels and with the full book."""
     out = {}
     for name, path in (("lab_paper", "model_cache/ikica_full_models.pkl"),
                        ("lab_live", "model_cache/ikica_live_models.pkl")):
@@ -206,6 +211,7 @@ def blocks(df, book, tape):
 def fit_logit(X, y, offset, lam, lam0):
     """L2 logistic with a fixed offset; lam0 penalises the intercept. Returns (w0, w)."""
     def f(v):
+        """Penalised logistic loss and its gradient."""
         z = offset + v[0] + X @ v[1:]
         loss = np.sum(np.logaddexp(0, z) - y * z) + 0.5 * (lam * v[1:] @ v[1:] + lam0 * v[0] ** 2)
         g = 1 / (1 + np.exp(-z)) - y
@@ -215,6 +221,7 @@ def fit_logit(X, y, offset, lam, lam0):
 
 
 def logit_predict(Xtr, ytr, otr, Xte, ote, lam, lam0=0.0):
+    """Fit a penalised logistic model on standardised features and predict the test rows."""
     mu, sd = Xtr.mean(0), Xtr.std(0)
     sd[sd < 1e-9] = 1
     w0, w = fit_logit((Xtr - mu) / sd, ytr, otr, lam, lam0)
@@ -240,6 +247,7 @@ def tuned_logit(X, y, off, groups, tr, te, rng, chosen, shrink_intercept=False):
 
 
 def gbt(Xtr, ytr, Xte, btr=None, bte=None):
+    """Fit a small CatBoost classifier and return test probabilities."""
     m = CatBoostClassifier(iterations=200, depth=2, learning_rate=0.03, l2_leaf_reg=10,
                            loss_function="Logloss", random_seed=SEED, verbose=False, thread_count=-1,
                            allow_writing_files=False, boost_from_average=btr is None)
@@ -291,11 +299,13 @@ def kalshi_trained(df):
 
 # ---------------------------------------------------------------- scoring
 def losses(p, y):
+    """Per-row Brier and log losses."""
     q = np.clip(p, 1e-3, 1 - 1e-3)
     return (p - y) ** 2, -(y * np.log(q) + (1 - y) * np.log(1 - q))
 
 
 def score(df, preds):
+    """Per-minute and pooled scores against the mid, bootstrapping whole markets."""
     markets = np.unique(df.ticker)
     M = len(markets)
     rng = np.random.default_rng(SEED)
@@ -303,6 +313,7 @@ def score(df, preds):
     weights = np.stack([np.bincount(d, minlength=M) for d in draws]).astype(float)
 
     def wide(col):
+        """Pivot a column to one row per market and one column per minute."""
         return df.pivot(index="ticker", columns="minute", values=col).reindex(index=markets, columns=MINUTES).to_numpy()
 
     Y, MID = wide("y"), wide("mid")
@@ -379,6 +390,7 @@ def vs_spread(df, preds, weights, markets):
 
 
 def figure(per_min, pooled, n_markets):
+    """Plot Brier scores and their differences from the mid."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -437,6 +449,7 @@ def figure(per_min, pooled, n_markets):
 
 
 def main(stage):
+    """Run the stage given: panel, fit, score or all."""
     OUT.mkdir(parents=True, exist_ok=True)
     panel = OUT / "panel_features.parquet"
     predf = OUT / "panel_minutes.csv"

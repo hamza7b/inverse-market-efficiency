@@ -34,6 +34,7 @@ DUELS = [("AE_gbt_live", "AE_naive1"), ("AE_rlm_live", "AE_naive1"),
 
 
 def flat(r):
+    """Flatten one scenario result into a single row of median errors."""
     e = r["median_abs_pct_error"]
     row = {k: e[v]["overall"] for k, v in SCORES.items()}
     row["true_eff"] = r["market"]["true_efficiency_median"]
@@ -41,6 +42,7 @@ def flat(r):
 
 
 def main():
+    """Score extra seeds for every scenario and summarise. Seeds already saved are reused."""
     n_extra = int(sys.argv[1]) if len(sys.argv) > 1 else 4
     store = json.loads(STORE.read_text()) if STORE.exists() else {}
     base = json.loads((OUT / "scenarios.json").read_text())

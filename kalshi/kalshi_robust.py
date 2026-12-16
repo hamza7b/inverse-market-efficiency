@@ -30,6 +30,7 @@ def draws(tickers):
 
 
 def slope(df, eps, drop):
+    """Calibration slope with a market bootstrap, for one clipping or filtering choice."""
     d = df[df.mid.notna()]
     if drop is not None:
         d = d[(d.mid > drop + 1e-9) & (d.mid < 1 - drop - 1e-9)]
@@ -40,11 +41,13 @@ def slope(df, eps, drop):
 
 
 def mean_diff(d, value):
+    """Mean of value with a 95% interval from resampling markets."""
     boot = [value[i].mean() for i in draws(d.ticker)]
     return value.mean(), *me.ci(boot)
 
 
 def main():
+    """Redo the slope, option and constant-shift results under other analysis choices."""
     OUT.mkdir(parents=True, exist_ok=True)
     panels = {}
     for w in WINDOWS:

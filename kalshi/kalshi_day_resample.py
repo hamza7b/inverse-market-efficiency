@@ -18,6 +18,7 @@ B, SEED = 1000, 0
 
 
 def boot(d, f, unit, rng):
+    """Value of f and its 95% bootstrap interval, resampling whole groups of `unit`."""
     groups = list(d.groupby(unit).indices.values())
     out = [f(d.iloc[np.concatenate([groups[i] for i in rng.integers(0, len(groups), len(groups))])])
            for _ in range(B)]
@@ -25,6 +26,7 @@ def boot(d, f, unit, rng):
 
 
 def main():
+    """Repeat three key intervals resampling days instead of markets."""
     OUT.mkdir(parents=True, exist_ok=True)
     df = me.build_panel()[0]
     opened = {m["ticker"]: me.ts(m["open_time"]) for m in me.markets()}
