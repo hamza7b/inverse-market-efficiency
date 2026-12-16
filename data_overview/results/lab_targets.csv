@@ -1,0 +1,15 @@
+data,metric,value
+lab (Ikica),rounds,445.0
+lab (Ikica),efficiency_median,0.898
+lab (Ikica),efficiency_q10,0.5817
+lab (Ikica),efficiency_ge_0.95_pct,31.4607
+lab (Ikica),efficiency_eq_1_pct,15.7303
+lab (Lin),rounds,9023.0
+lab (Lin),efficiency_median,0.8715
+lab (Lin),efficiency_q10,0.6112
+lab (Lin),efficiency_ge_0.95_pct,22.897
+lab (Lin),efficiency_eq_1_pct,2.6155
+lab (Ikica),"snapshots_pct R1, 0 deals",3.5625
+lab (Ikica),"snapshots_pct R1, >=1 deals",18.5724
+lab (Ikica),"snapshots_pct R2-4, 0 deals",10.813
+lab (Ikica),"snapshots_pct R2-4, >=1 deals",67.0522

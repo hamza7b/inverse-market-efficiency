@@ -1,0 +1,5 @@
+metric,value
+median_abs_corr_within_buyer,0.2921
+median_abs_corr_within_seller,0.1062
+median_abs_corr_between_sides,0.0388
+variance_share_first_3_components_pct,62.0133

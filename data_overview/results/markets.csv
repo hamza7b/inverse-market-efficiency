@@ -1,0 +1,5 @@
+market,markets,snapshots,no_trade_yet_pct,one_side_empty_pct,side_gap_median,side_gap_q25,side_gap_q75,side_gap_negative_pct,most_common_shape_pct
+lab (Ikica),445,21966,11.9503,2.2762,1.506,1.0782,2.1089,3.5731,0.545
+lab (Lin),8935,394331,4.8487,4.0268,1.6119,1.3655,1.9697,0.8479,0.8249
+OMIE,100,100,16.0,0.0,1.5705,1.3166,1.9914,1.0,1.0
+Kalshi,179,2506,0.0,3.6712,1.7331,1.7331,1.7331,0.0,73.0737

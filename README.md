@@ -67,6 +67,7 @@ To browse the results without running anything, open [`report_tables.ipynb`](rep
 | `enriched/` | Sections II-A, VI-A, VI-C, VIII | baseline reproduction, Figure 1 collapse check, 70-feature GBT & Causal GRU, paired 89-game Wilcoxon tests, LOBO ablation |
 | `polymarket/` | not in the report | first exploration of Polymarket books; see `polymarket/README.md` for why it was dropped |
 | `report_evidence/` | App. D, III-D, VI-A, OMIE tables | result tables of the electricity and shading parts, with scripts that rebuild and verify them |
+| `data_overview/` | appendix (data) | descriptive statistics of the four markets: sizes, phases, empty sides, normalised inputs, lab targets, Kalshi outcomes; see `data_overview/README.md` |
 | `docs/` | | `NOTES.md`: decisions, things tried and dropped, known limitations; `REPRODUCE_ELECTRICITY_SHADING.md`: setup and data for the electricity and shading parts |
 
 ## Report tables
@@ -87,6 +88,7 @@ To browse the results without running anything, open [`report_tables.ipynb`](rep
 | Section II-A (Figure 1) | `enriched/paper_gbt_collapse` | `enriched/results/fig_paper_gbt_collapse.png`, `paper_gbt_collapse.json` |
 | Sections VI-A, VI-C | `enriched/baselines` | `enriched/results/baselines_{cep,ae}.csv` |
 | Sections VI-A, VI-C, VIII | `enriched/models_and_ablation` | `enriched/results/models_{cep,ae}.csv`, `significance_{cep,ae}.csv`, `lobo_ablation.csv`, `fig0..4*.png` |
+| Appendix, data overview | `data_overview/data_overview` | `data_overview/results/markets.csv`, `lab_targets.csv`, `fig_feature_profiles.png` |
 
 ## Data
 
