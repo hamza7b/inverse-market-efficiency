@@ -11,8 +11,7 @@ scipy==1.11.3
 matplotlib==3.10.9
 requests==2.34.2
 lz4==4.4.5
-# Only for the GRU in enriched/. The version behind the committed GRU results is not recorded;
-# with torch 2.14.1 the GRU rows differ (see enriched/README.md).
-torch>=2.0
+# Only for the GRU in enriched/. The committed GRU results were rerun with this version.
+torch==2.14.1
 # Optional, not installed by this file: OMIEData (only electricity/scripts/fetch_omie_day_ahead.py,
 # which downloads day-ahead prices; version not recorded).

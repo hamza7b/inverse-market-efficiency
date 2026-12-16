@@ -40,9 +40,11 @@ PAPER = ROOT / "inverse_experimental_markets-main"
 PART_ORDER = ["sim", "lab", "kalshi", "electricity", "enriched", "polymarket"]   # others follow alphabetically
 FINAL_STEPS = [dict(
     name="notebook", report="simulator, laboratory and Kalshi tables",
-    script="-m", args=["jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace", "report_tables.ipynb"],
+    script="-m", args=["jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
+          "--ExecutePreprocessor.record_timing=False", "report_tables.ipynb"],
     needs=["report_tables.ipynb"], needs_modules=["nbconvert", "matplotlib"], makes=["report_tables.ipynb"],
-    note="executed notebook; outputs differ from the committed file only in run metadata")]
+    env={"MPLBACKEND": "module://matplotlib_inline.backend_inline"},  # keep the figures in the notebook
+    note="executed notebook, without run timestamps so a rerun gives the same file")]
 
 
 def load_parts():

@@ -1,8 +1,8 @@
 Contrast (Challenger vs Reference),Game Med Δ (pp),95% Boot CI (pp),Game Wins (/89),Wilcoxon p (89 games),Split Med Δ (pp),Split Wins (/50),Wilcoxon p (50 splits)
-"GBT (Rich 70, Tuned) vs GBT (Paper Baseline, 31)",2.747,"[+1.798, +3.605]",25,5.31e-06,2.13,0,1.78e-15
-"GBT (Rich 70, Tuned) vs GBT (Canonical Only, 22)",-0.977,"[-1.482, -0.542]",62,6.6e-05,-1.176,50,1.78e-15
-"GBT (Separate: Wait+Exec, 48) vs GBT (Canonical Only, 22)",-0.949,"[-1.492, -0.529]",61,0.000178,-1.186,49,3.55e-15
-"GRU (Rich 70, Tuned) vs GRU (Canonical Only, 22, Tuned)",-0.826,"[-1.822, +0.388]",50,0.0338,-0.894,46,5.71e-12
-"GRU (Rich 70, Tuned) vs GBT (Paper Baseline, 31)",2.96,"[+1.416, +4.051]",19,4.1e-06,3.542,0,1.78e-15
-"GRU (Rich 70, Tuned) vs GBT (Canonical Only, 22)",-1.301,"[-2.129, +0.039]",52,0.0338,0.07,24,0.0823
-"GBT (Rich 70, Tuned) vs GRU (Rich 70, Tuned)",0.152,"[-0.393, +0.653]",41,0.72,-1.329,50,1.78e-15
+"GBT (Rich 70, Tuned) vs GBT (Paper Baseline, 31)",2.747,"[+1.798, +3.605]",25,5.314438157158621e-06,2.13,0,1.7763568394002505e-15
+"GBT (Rich 70, Tuned) vs GBT (Canonical Only, 22)",-0.977,"[-1.482, -0.542]",62,6.600074919257219e-05,-1.176,50,1.7763568394002505e-15
+"GBT (Separate: Wait+Exec, 48) vs GBT (Canonical Only, 22)",-0.949,"[-1.492, -0.529]",61,0.00017758998138247664,-1.186,49,3.552713678800501e-15
+"GRU (Rich 70, Tuned) vs GRU (Canonical Only, 22, Tuned)",-1.038,"[-2.481, +0.334]",50,0.01673439323326038,-1.017,41,4.057499225496031e-09
+"GRU (Rich 70, Tuned) vs GBT (Paper Baseline, 31)",2.824,"[+1.602, +3.763]",20,5.314438157158621e-06,3.408,0,1.7763568394002505e-15
+"GRU (Rich 70, Tuned) vs GBT (Canonical Only, 22)",-1.249,"[-2.004, -0.018]",54,0.017907420180992638,0.117,22,0.39349457563481494
+"GBT (Rich 70, Tuned) vs GRU (Rich 70, Tuned)",0.146,"[-0.444, +0.681]",41,0.6058920556214888,-1.19,48,8.881784197001252e-15

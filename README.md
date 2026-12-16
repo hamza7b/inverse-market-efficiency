@@ -37,6 +37,8 @@ Each step writes into the `results/` folder of its part, and `reproduce.py` repo
 
 **Simulator steps reuse saved runs.** `sim_seeds`, `sim_masks` and `sim_common_value_dial` resume from the runs already saved in `sim/results/` (`seeds.json`, `masks_all.csv`, `common_value_dial.json`), so they finish in seconds and only rebuild the summaries. To recompute from scratch, delete those three files first and run the steps again (much longer). Recomputing one seed of every scenario with `sim_seeds.py 1` takes about two minutes and reproduced the saved scores exactly.
 
+**One fast step needs a slow one first.** `lab/lab_cutoffs_gaps` reads `lab/results/blocks_cache/lin_blocks.ft`, which the slow step `lab/retrain_blocks` writes (not committed, about 10 minutes). Without it the step is skipped: run `python reproduce.py --run --slow --only retrain_blocks lab_cutoffs_gaps`.
+
 To browse the results without running anything, open [`report_tables.ipynb`](report_tables.ipynb) (simulator, laboratory and Kalshi parts): it reads the committed result files and explains every table.
 
 ## Setup

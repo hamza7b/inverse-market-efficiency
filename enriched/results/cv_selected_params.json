@@ -1,8 +1,8 @@
 {
   "cv_timings_sec": {
-    "ridge": 2.95,
-    "gbt": 46.23,
-    "gru": 163.77
+    "ridge": 3.21,
+    "gbt": 79.3,
+    "gru": 152.99
   },
   "ridge_alphas": {
     "cep": 10000.0,
@@ -21,10 +21,10 @@
     "max_iter": 150
   },
   "gru": {
-    "hidden_dim": 64,
-    "epochs": 40,
+    "hidden_dim": 16,
+    "epochs": 90,
     "lr": 0.01,
-    "weight_decay": 0.01,
-    "dropout": 0.2
+    "weight_decay": 0.1,
+    "dropout": 0.4
   }
 }
